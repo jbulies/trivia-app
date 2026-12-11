@@ -1,0 +1,168 @@
+{
+  "formato": "trivia-app/juego",
+  "version": 1,
+  "nombre": "Metodología de la investigación: método científico y proyecto de investigación",
+  "modo": "banco",
+  "preguntasPorEquipo": 12,
+  "segundosPorPregunta": 60,
+  "equipos": [
+    {
+      "nombre": "Equipo Amarillo",
+      "color": "amarillo"
+    },
+    {
+      "nombre": "Equipo Rojo",
+      "color": "rojo"
+    },
+    {
+      "nombre": "Equipo Azul",
+      "color": "azul"
+    }
+  ],
+  "preguntas": [
+    {
+      "pregunta": "¿Qué diferencia existe entre metodología, método y técnica en la investigación científica?",
+      "respuesta": "La metodología es el marco teórico y estratégico que orienta el estudio; el método es el proceso sistemático para alcanzar objetivos; y la técnica es la herramienta práctica para recolectar y analizar datos."
+    },
+    {
+      "pregunta": "Explique la importancia de definir claramente el problema de investigación.",
+      "respuesta": "Una definición precisa delimita el alcance del estudio, orienta la formulación de objetivos e hipótesis y asegura la relevancia y factibilidad de la investigación."
+    },
+    {
+      "pregunta": "Mencione dos ejemplos de métodos específicos derivados del método científico en distintas disciplinas.",
+      "respuesta": "El método clínico en medicina y el método epidemiológico en salud pública."
+    },
+    {
+      "pregunta": "Explique la función de los enfoques cuantitativo y cualitativo en un estudio de investigación.",
+      "respuesta": "El cuantitativo permite medir variables numéricamente, mientras que el cualitativo explora significados y contextos; ambos enfoques aportan perspectivas complementarias."
+    },
+    {
+      "pregunta": "Defina el método clínico y mencione un ejemplo de su aplicación.",
+      "respuesta": "El método clínico es el proceso de diagnóstico y tratamiento basado en la observación del paciente; por ejemplo, se utiliza para evaluar síntomas en medicina interna."
+    },
+    {
+      "pregunta": "¿Qué se entiende por investigación científica?",
+      "respuesta": "Es el proceso sistemático de indagación que busca generar conocimiento mediante la observación, experimentación y análisis crítico."
+    },
+    {
+      "pregunta": "¿Qué es el método científico?",
+      "respuesta": "Es un proceso estructurado que incluye la observación, formulación de hipótesis, experimentación, análisis y conclusión para validar teorías."
+    },
+    {
+      "pregunta": "¿Cuáles son las etapas del método científico?",
+      "respuesta": "Planteamiento del problema, formulación de hipótesis, contrastación de hipótesis y generalización del nuevo conocimiento."
+    },
+    {
+      "pregunta": "Enumere dos requisitos que debe cumplir un problema científico.",
+      "respuesta": "Objetividad, especificidad, contrastabilidad empírica, debe estar formulado en forma de pregunta."
+    },
+    {
+      "pregunta": "Defina qué es un instrumento de recolección de datos y mencione dos ejemplos.",
+      "respuesta": "Es una herramienta para obtener información; por ejemplo, un cuestionario y una guía de entrevista."
+    },
+    {
+      "pregunta": "Mencione las tres clasificaciones principales de variables según las relaciones establecidas en el estudio.",
+      "respuesta": "Independientes, dependientes y de confusión."
+    },
+    {
+      "pregunta": "¿En qué se diferencian un proyecto de investigación y un informe de investigación, y cuál es la relevancia de cada uno?",
+      "respuesta": "El proyecto de investigación es el plan preliminar que define el problema, objetivos, metodología y recursos, orientando la ejecución del estudio; el informe de investigación, por su parte, es el documento final que presenta, analiza y difunde los resultados obtenidos, contribuyendo al avance del conocimiento."
+    },
+    {
+      "pregunta": "Reflexione sobre la importancia de la ética en la investigación científica y su impacto en los resultados.",
+      "respuesta": "La ética protege los derechos de los participantes, asegura la integridad de los datos y fortalece la credibilidad del estudio, evitando sesgos y prácticas indebidas."
+    },
+    {
+      "pregunta": "Defina el método estadístico y mencione su función principal en la investigación.",
+      "respuesta": "El método estadístico utiliza técnicas matemáticas para analizar datos y extraer conclusiones basadas en evidencia objetiva."
+    },
+    {
+      "pregunta": "¿Qué ventajas ofrece la investigación cuantitativa en comparación con la cualitativa en ciertos contextos?",
+      "respuesta": "La investigación cuantitativa proporciona resultados medibles y generalizables, ideales para estudios que requieren precisión y análisis de grandes muestras."
+    },
+    {
+      "pregunta": "Analice cómo se integra el método clínico en investigaciones orientadas a la salud.",
+      "respuesta": "El método clínico se fundamenta en la observación, diagnóstico y tratamiento, ofreciendo un enfoque sistemático para mejorar la práctica médica."
+    },
+    {
+      "pregunta": "Explique la utilidad del método epidemiológico para estudiar enfermedades en poblaciones.",
+      "respuesta": "El método epidemiológico analiza la distribución y determinantes de enfermedades, facilitando la identificación de riesgos y la implementación de estrategias preventivas."
+    },
+    {
+      "pregunta": "Describa la importancia del perfil del proyecto de investigación en la planificación de un estudio.",
+      "respuesta": "El perfil del proyecto define objetivos, metodología y recursos, proporcionando una visión clara sobre la relevancia, factibilidad y potencial impacto de la investigación."
+    },
+    {
+      "pregunta": "¿Qué diferencia hay entre un estudio transversal y uno longitudinal?",
+      "respuesta": "Un estudio transversal recoge datos en un solo punto en el tiempo, proporcionando una \"instantánea\" de la situación, mientras que un estudio longitudinal recopila datos en diversos momentos para analizar cambios y tendencias."
+    },
+    {
+      "pregunta": "Mencione un error frecuente en la formulación de objetivos y su consecuencia.",
+      "respuesta": "Confundir los objetivos con el método o incluir un procedimiento como parte del objetivo. Confundir los objetivos con acciones asistenciales. Confundir los objetivos con los beneficios esperados. Consecuencia: el objetivo no expresa el conocimiento que se quiere obtener y no se puede comprobar si se alcanzó."
+    },
+    {
+      "pregunta": "Defina hipótesis en investigación y mencione dos características que debe tener.",
+      "respuesta": "Es una afirmación provisional sobre la relación entre variables; debe ser comprobable y clara."
+    },
+    {
+      "pregunta": "Defina la investigación cuantitativa y mencione una de sus principales ventajas.",
+      "respuesta": "Se basa en datos numéricos y análisis estadístico, lo que permite la generalización de resultados a poblaciones mayores."
+    },
+    {
+      "pregunta": "Mencione dos partes fundamentales que integran un proyecto de investigación.",
+      "respuesta": "Planteamiento del problema, marco teórico, objetivos, metodología, etc."
+    },
+    {
+      "pregunta": "Explique la función de las referencias bibliográficas en una investigación.",
+      "respuesta": "Respaldan la información, permiten verificar fuentes y contextualizan el estudio dentro del marco académico."
+    },
+    {
+      "pregunta": "¿Qué diferencias existen entre una hipótesis causal y una hipótesis correlacional?",
+      "respuesta": "La hipótesis causal establece que una variable influye directamente en otra, implicando una relación de causa y efecto; en cambio, la hipótesis correlacional solo indica que existe una relación estadística entre variables sin asumir que una cause la otra."
+    },
+    {
+      "pregunta": "Mencione dos consecuencias de formular una hipótesis de forma imprecisa.",
+      "respuesta": "Puede generar resultados ambiguos y dificultar la interpretación de los datos."
+    },
+    {
+      "pregunta": "Explique cómo la operacionalización de variables facilita la medición en una investigación.",
+      "respuesta": "La operacionalización traduce conceptos abstractos en indicadores medibles, permitiendo evaluar las variables de forma precisa y replicable."
+    },
+    {
+      "pregunta": "Defina qué es el problema científico y mencione uno de sus requisitos esenciales.",
+      "respuesta": "Es la interrogante que guía el estudio; debe ser relevante y estar bien delimitado."
+    },
+    {
+      "pregunta": "Analice la interrelación entre problema, objetivos e hipótesis en la estructuración de un estudio.",
+      "respuesta": "El problema define la cuestión a investigar, los objetivos orientan el camino y la hipótesis propone una posible solución, conformando un trío esencial."
+    },
+    {
+      "pregunta": "¿Es correcto afirmar que la variable dependiente es aquella que se manipula en un estudio experimental?",
+      "respuesta": "En un estudio experimental, la variable independiente es la que se manipula o controla para observar su efecto, mientras que la variable dependiente es la que se mide como resultado; por lo tanto, la afirmación es incorrecta."
+    },
+    {
+      "pregunta": "Mencione dos diferencias fundamentales entre la investigación cuantitativa y la cualitativa.",
+      "respuesta": "La cuantitativa utiliza datos numéricos y análisis estadístico; la cualitativa explora significados y contextos a través de datos descriptivos."
+    },
+    {
+      "pregunta": "Defina qué es una técnica en la investigación y dé un ejemplo.",
+      "respuesta": "Es un procedimiento específico para recolectar o analizar datos; por ejemplo, una entrevista semiestructurada."
+    },
+    {
+      "pregunta": "Mencione la clasificación de objetivos en una investigación.",
+      "respuesta": "Objetivos generales y objetivos específicos."
+    },
+    {
+      "pregunta": "Mencione una razón por la cual es importante actualizar la revisión bibliográfica en una investigación.",
+      "respuesta": "Permite incorporar avances recientes y mantener la relevancia del estudio."
+    },
+    {
+      "pregunta": "Defina qué es un perfil de proyecto de investigación y mencione su utilidad.",
+      "respuesta": "Es un resumen del plan investigativo; sirve para evaluar la viabilidad y orientar la ejecución del estudio."
+    },
+    {
+      "pregunta": "Mencione la estructura básica de un informe de investigación.",
+      "respuesta": "Introducción, metodología, resultados, discusión y conclusiones."
+    }
+  ]
+}

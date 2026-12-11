@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia App</title>
+    <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <%- include('partials/header', { titleId: 'gameTitle', menu: [
+        { id: 'scoreButton', label: 'Marcador' },
+        { id: 'newGameButton', label: 'Nueva partida' },
+        { id: 'gamesButton', label: 'Administrar juegos' },
+        { id: 'questionsButton', label: 'Administrar preguntas' },
+        ...(isAdmin ? [{ id: 'usersButton', label: 'Administrar usuarios' }] : []),
+        { id: 'logoutButton', label: 'Cerrar sesión' },
+    ] }) %>
+    <main id="container" class="stage">
+        <!-- Tablero: las casillas y, al lado, el turno y el marcador en vivo -->
+        <div id="boardView" class="board-view">
+            <section class="board-card" aria-label="Tablero">
+                <p id="gameProblem" class="game-problem" role="alert" style="display:none;"></p>
+                <div id="main" class="grid"></div>
+            </section>
+            <aside class="board-side">
+                <div id="turnBar" class="turn-card" role="status" aria-live="polite" style="display:none;"></div>
+                <section id="liveScore" class="live-score" aria-labelledby="liveScoreTitle" style="display:none;">
+                    <div class="live-score-head">
+                        <h2 id="liveScoreTitle">Marcador</h2>
+                        <span id="liveRound" class="round-badge"></span>
+                    </div>
+                    <ul id="liveScoreList" class="live-score-list"></ul>
+                    <div class="live-score-foot">
+                        <span id="liveProgress"></span>
+                        <button type="button" id="liveScoreButton" class="secondary-button">Ver detalle</button>
+                    </div>
+                </section>
+                <!-- Partida terminada: vuelve a la pantalla de resultados -->
+                <button type="button" id="resultsButton" class="results-button" style="display:none;">
+                    <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></svg>
+                    Ver resultados
+                </button>
+            </aside>
+        </div>
+
+        <!-- Pregunta -->
+        <article id="questionPage" class="question-page" style="display:none;">
+            <div class="question-top">
+                <div id="turnInfo" class="turn-info" style="display:none;"></div>
+                <span id="questionNumber" class="question-number"></span>
+            </div>
+            <div class="question-body">
+                <div class="question-main">
+                    <div id="questionText" class="question-text"></div>
+                    <img id="questionImage" src="" alt="Imagen de la pregunta" style="display:none;">
+                </div>
+                <div id="timer" class="timer" role="timer">
+                    <svg class="timer-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                        <circle class="timer-track" cx="60" cy="60" r="52" />
+                        <circle id="timerProgress" class="timer-progress" cx="60" cy="60" r="52" />
+                    </svg>
+                    <span class="timer-text">
+                        <span class="visually-hidden">Tiempo restante: </span><span id="timeLeft">60</span><span id="timeUnit" class="timer-unit">segundos</span>
+                    </span>
+                </div>
+            </div>
+            <section id="answerText" class="answer-panel" tabindex="-1" aria-label="Respuesta" style="display:none;">
+                <h2>Respuesta</h2>
+                <div id="answerContent" class="answer-content"></div>
+            </section>
+            <div id="options" class="question-actions">
+                <button type="button" class="go-back-button secondary-button">
+                    <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6" /></svg>
+                    Volver
+                </button>
+                <button type="button" id="showAnswer">Mostrar respuesta</button>
+                <div id="answerOptions" class="grade-buttons">
+                    <button type="button" id="wrongAnswer">
+                        <svg class="answer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                        Incorrecto
+                    </button>
+                    <button type="button" id="correctAnswer">
+                        <svg class="answer-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6.5" /></svg>
+                        Correcto
+                    </button>
+                    <!-- Modo individual: sin icono de acierto, para que no se lea como "correcta" -->
+                    <button type="button" id="doneAnswer" style="display:none;">Respondida</button>
+                </div>
+            </div>
+            <audio id="timeUpSound" src="/sounds/bleep-03.mp3" preload="auto"></audio>
+        </article>
+
+        <!-- Marcador -->
+        <div id="scorePage" class="score-page" style="display:none;">
+            <div class="score-head">
+                <h2>Marcador</h2>
+                <span id="scoreRound" class="round-badge"></span>
+                <button type="button" class="go-back-button">
+                    <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6" /></svg>
+                    Volver al tablero
+                </button>
+            </div>
+            <div id="scoreCards" class="score-cards"></div>
+            <section class="table-container score-table" id="scoreTable">
+                <h3>Puntos por ronda</h3>
+                <table>
+                    <thead>
+                        <tr></tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot></tfoot>
+                </table>
+            </section>
+        </div>
+
+        <!-- Resultados: al terminar la partida, en lugar del tablero -->
+        <section id="resultsView" class="results-view" aria-labelledby="resultsTitle" style="display:none;">
+            <div id="resultsHero" class="results-hero">
+                <div id="resultsMedals" class="results-medals" aria-hidden="true"></div>
+                <div class="results-text">
+                    <p id="resultsKicker" class="results-kicker">Partida terminada</p>
+                    <h2 id="resultsTitle" tabindex="-1"></h2>
+                    <p id="resultsSubtitle" class="results-subtitle"></p>
+                </div>
+            </div>
+            <section id="resultsRanking" class="results-ranking" aria-label="Clasificación">
+                <ol id="resultsList" class="results-list"></ol>
+            </section>
+            <div id="resultsActions" class="results-actions">
+                <button type="button" id="resultsBoardButton" class="secondary-button">
+                    <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.2" /><circle cx="12" cy="6" r="2.2" /><circle cx="18" cy="6" r="2.2" /><circle cx="6" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="18" cy="12" r="2.2" /><circle cx="6" cy="18" r="2.2" /><circle cx="12" cy="18" r="2.2" /><circle cx="18" cy="18" r="2.2" /></svg>
+                    Ver tablero
+                </button>
+                <button type="button" id="resultsDetailButton" class="secondary-button">
+                    <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18M3 12h18M3 19h18M9 5v14" /></svg>
+                    Detalle por rondas
+                </button>
+                <button type="button" id="resultsNewGameButton">
+                    <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+                    Nueva partida
+                </button>
+            </div>
+        </section>
+    </main>
+    <div id="newGameModal" class="modal hidden">
+        <div class="modal-content">
+            <button type="button" class="close" id="closeNewGame" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            <h3>Nueva partida</h3>
+            <p id="newGameWarning" class="help-text">El marcador y las preguntas respondidas de la partida actual se perderán.</p>
+            <form id="newGameForm">
+                <fieldset class="game-options">
+                    <legend>Elige el juego:</legend>
+                    <div id="gameOptions"></div>
+                </fieldset>
+                <button type="submit">Empezar</button>
+            </form>
+        </div>
+    </div>
+    <footer class="footer">
+        <p>Desarrollado por <a href="https://www.instagram.com/pepebulies" target="_blank" rel="noopener noreferrer">jbulies</a></p>
+    </footer>
+    <script src="/js/script.js"></script>
+</body>
+</html>

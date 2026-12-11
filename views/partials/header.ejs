@@ -1,0 +1,32 @@
+<%#
+    Cabecera común de todas las páginas.
+    Recibe:
+      - title: título de la página (opcional)
+      - titleId: id del título, si script.js lo rellena (el tablero pone el nombre del juego)
+      - menu: opciones del menú, [{ id, label }]. Los id son los que usa script.js.
+%>
+<header class="app-header">
+    <a class="brand" href="/" title="Ir al tablero">
+        <img class="brand-logo" src="/img/logo_trivia.png" alt="" width="30" height="30">
+        <span class="brand-name">Trivia App</span>
+    </a>
+    <% const hasTitleId = typeof titleId !== 'undefined' && titleId; %>
+    <% if ((typeof title !== 'undefined' && title) || hasTitleId) { %>
+        <span class="app-header-divider" aria-hidden="true"></span>
+        <h1 class="app-header-title"<% if (hasTitleId) { %> id="<%= titleId %>"<% } %>><%= typeof title !== 'undefined' ? title : '' %></h1>
+    <% } else { %>
+        <span class="app-header-spacer"></span>
+    <% } %>
+    <div class="dropdown">
+        <button class="dropdown-toggle" type="button" aria-label="Menú" aria-haspopup="true">
+            <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+        </button>
+        <ul class="dropdown-menu">
+            <% menu.forEach(item => { %>
+                <li><a href="#" id="<%= item.id %>"><%= item.label %></a></li>
+            <% }) %>
+        </ul>
+    </div>
+</header>

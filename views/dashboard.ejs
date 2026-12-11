@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preguntas · Trivia App</title>
+    <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <%- include('partials/header', { title: 'Preguntas', menu: [
+        { id: 'homeButton', label: 'Tablero' },
+        { id: 'gamesButton', label: 'Administrar juegos' },
+        ...(isAdmin ? [{ id: 'usersButton', label: 'Administrar usuarios' }] : []),
+        { id: 'logoutButton', label: 'Cerrar sesión' },
+    ] }) %>
+
+    <%
+        const isLevels = game.mode === 'levels';
+        const capacity = game.mode === 'individual' ? game.questionsPerTeam : game.teams.length * game.questionsPerTeam;
+        const modeText = game.mode === 'individual' ? 'Individual, sin equipos' : `${isLevels ? 'Por niveles' : 'Banco común'}, ${game.teams.length} equipos`;
+        const teamHex = (groupId) => (game.teams[groupId - 1] ? game.teams[groupId - 1].hex : '#CCCCCC');
+    %>
+    <main class="admin-container">
+        <div class="page-head">
+            <div class="game-selector">
+                <label for="gameSelector">Juego</label>
+                <select id="gameSelector">
+                    <% games.forEach(g => { %>
+                        <option value="<%= g.id %>" <%= g.id === game.id ? 'selected' : '' %>><%= g.name %></option>
+                    <% }) %>
+                </select>
+                <span class="help-text"><%= modeText %>, <%= questions.length %> de <%= capacity %> preguntas</span>
+            </div>
+            <div class="page-actions">
+                <button type="button" id="reorderQuestions" class="secondary-button" data-game-id="<%= game.id %>" data-mode="<%= game.mode %>" <%= questions.length < 2 ? 'disabled' : '' %>>
+                    <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>
+                    Reordenar al azar
+                </button>
+                <button type="button" id="openAddQuestion" data-open-modal="addQuestionModal" <%= questions.length >= capacity ? 'disabled title="El juego está completo"' : '' %>>
+                    <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+                    Nueva pregunta
+                </button>
+            </div>
+        </div>
+
+
+        <section class="table-container questions-list">
+            <div class="list-head">
+                <h3>Preguntas de <%= game.name %></h3>
+                <% if (questions.length) { %>
+                <div class="list-filters">
+                    <input type="search" id="questionSearch" placeholder="Buscar en preguntas y respuestas" aria-label="Buscar en preguntas y respuestas">
+                    <% if (isLevels) { %>
+                    <select id="teamFilter" aria-label="Filtrar por equipo">
+                        <option value="">Todos los equipos</option>
+                        <% game.teams.forEach(team => { %>
+                            <option value="<%= team.position %>"><%= team.name %></option>
+                        <% }) %>
+                    </select>
+                    <% } %>
+                </div>
+                <% } %>
+            </div>
+            <% if (!questions.length) { %>
+                <div class="empty-state">
+                    <svg class="empty-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="8" y="6" width="32" height="36" rx="5" /><path d="M17 16h14M17 23h14M17 30h8" /><circle cx="36" cy="36" r="8" class="empty-icon-badge" /><path d="M36 32.5v7M32.5 36h7" class="empty-icon-plus" /></svg>
+                    <p><strong>Este juego todavía no tiene preguntas.</strong></p>
+                    <p class="help-text">Añádelas con "Nueva pregunta" o importa un juego completo desde la página de juegos.</p>
+                </div>
+            <% } else { %>
+            <p id="filterCount" class="help-text filter-count" aria-live="polite"></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>N.º</th>
+                        <th>Pregunta</th>
+                        <% if (isLevels) { %><th>Equipo</th><% } %>
+                        <th><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% questions.forEach(question => { %>
+                    <tr data-group="<%= question.group_id %>" data-image="<%= question.image ? '/img/' + question.image : '' %>">
+                        <td data-label="N.º" class="q-number"><%= question.boardNumber %></td>
+                        <td data-label="Pregunta" class="q-cell">
+                            <div class="q-body">
+                                <div class="q-text">
+                                    <div class="q-question"><%- question.question %></div>
+                                    <details class="q-answer">
+                                        <summary>Respuesta</summary>
+                                        <div class="q-answer-content"><%- question.answer %></div>
+                                    </details>
+                                </div>
+                                <% if (question.image) { %>
+                                    <img class="q-thumb" src="/img/<%= question.image %>" alt="Imagen de la pregunta <%= question.boardNumber %>" loading="lazy">
+                                <% } %>
+                            </div>
+                        </td>
+                        <% if (isLevels) { %><td data-label="Equipo"><span class="team-chip"><span class="team-dot" style="background-color: <%= teamHex(question.group_id) %>;"></span><%= question.teamName %></span></td><% } %>
+                        <td data-label="Acciones">
+                            <button class="edit-button" type="button" data-id="<%= question.id %>">Editar</button>
+                            <button class="delete-button" type="button" data-id="<%= question.id %>">Eliminar</button>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+            <p id="noMatches" class="empty-state" style="display:none;">Ninguna pregunta coincide con la búsqueda.</p>
+            <% } %>
+        </section>
+    </main>
+
+    <!-- Nueva pregunta -->
+    <div id="addQuestionModal" class="modal hidden">
+        <div class="modal-content modal-wide">
+            <button type="button" class="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            <h3>Nueva pregunta</h3>
+            <section id="messageBox" class="message-box hidden">
+                <span id="messageText"></span>
+            </section>
+            <form id="formQuestion" action="/dashboard" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="game_id" value="<%= game.id %>">
+                <% if (isLevels) { %>
+                <div class="form-group">
+                    <label for="group_id">Equipo</label>
+                    <select id="group_id" name="group_id" required>
+                        <% game.teams.forEach(team => { %>
+                            <option value="<%= team.position %>"><%= team.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <% } %>
+                <div class="form-group">
+                    <label for="question">Pregunta</label>
+                    <textarea id="question" name="question" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="image">Imagen (opcional)</label>
+                    <input type="file" id="image" name="image" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label for="answer">Respuesta</label>
+                    <textarea id="answer" name="answer" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" data-close-modal>Cancelar</button>
+                    <button id="saveButton" type="submit">Añadir pregunta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal hidden edit-question-form">
+        <div class="modal-content modal-wide">
+            <button type="button" class="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            <section id="modalMessageBox" class="message-box hidden">
+                <span id="modalMessageText"></span>
+            </section>
+            <h3>Editar pregunta</h3>
+            <form id="editForm">
+                <input type="hidden" name="id" id="editId">
+                
+                <div class="form-group">
+                    <label for="editQuestion">Pregunta</label>
+                    <textarea id="editQuestion" name="editQuestion"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editImage">Imagen (opcional)</label>
+                    <input type="file" id="editImage" name="editImage" accept="image/*">
+                </div>
+
+                <div class="form-group">
+                    <img id="showImage" src="" alt="Imagen de la pregunta" height="50" style="display: none;">
+                    <span id="imageText" style="display: none;">No contiene imagen</span>
+                    <button type="button" id="deleteImageButton" style="display: none;">Eliminar imagen</button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editAnswer">Respuesta</label>
+                    <textarea id="editAnswer" name="editAnswer"></textarea>
+                </div>
+                
+                <% if (game.mode === 'levels') { %>
+                <div class="form-group">
+                    <label for="editGroupId">Equipo</label>
+                    <select id="editGroupId" name="editGroupId" required>
+                        <% game.teams.forEach(team => { %>
+                            <option value="<%= team.position %>"><%= team.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <% } %>
+                
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" data-close-modal>Cancelar</button>
+                    <button type="submit">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/tinymce/tinymce.min.js"></script>
+    <script src="/js/script.js"></script>
+</body>
+</html>

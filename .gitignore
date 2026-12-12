@@ -1,2 +1,10 @@
 node_modules/
 .env
+
+# Imágenes subidas por los profesores (solo se versionan las de la app)
+assets/img/*
+!assets/img/favicon.ico
+!assets/img/logo_trivia.png
+
+# Registros
+*.log

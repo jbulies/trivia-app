@@ -13,6 +13,7 @@ authors:
     family-names: "Bulies Cruz"
     orcid: "https://orcid.org/0009-0001-2226-6630"
 version: "3.0.0"
+doi: "10.5281/zenodo.25109007"
 date-released: "2026-12-12"
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/jbulies/trivia-app"

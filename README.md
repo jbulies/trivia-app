@@ -10,6 +10,7 @@ Competencias de preguntas orales para el aula, listas para el proyector.
 ![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
 ![EJS](https://img.shields.io/badge/EJS-B4CA65?logo=ejs&logoColor=black)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25109007.svg)](https://doi.org/10.5281/zenodo.25109007)
 
 <img src="docs/img/tablero.png" alt="Tablero de una partida por niveles: casillas de tres equipos, algunas respondidas con acierto o fallo, el turno del Segundo año y el marcador en vivo" width="860" />
 
@@ -125,12 +126,12 @@ Hecho con Node.js, Express 5, MySQL, EJS, TinyMCE, bcrypt, multer y sanitize-htm
 
 ## Cómo citar / How to cite
 
-<!-- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25109007.svg)](https://doi.org/10.5281/zenodo.25109007)
 
 Si usas Trivia App en tu docencia o en una publicación, cítala con los datos de [`CITATION.cff`](CITATION.cff). En GitHub, el botón **Cite this repository** de la columna derecha da la cita en formato APA y BibTeX.
 
 If you use Trivia App in your teaching or in a publication, please cite it using the metadata in [`CITATION.cff`](CITATION.cff). On GitHub, the **Cite this repository** button in the right sidebar provides the citation in APA and BibTeX formats.
 
-> Bulies Cruz, J. R. (2026). *Trivia App* (Version 3.0.0) [Computer software]. <https://github.com/jbulies/trivia-app>
+> Bulies Cruz, J. R. (2026). *Trivia App* (Version 3.0.0) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25109007>
 
 <p align="center">Desarrollado por jbulies</p>

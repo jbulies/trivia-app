@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 jbulies
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Gestión de juegos y elección del juego de la partida
 const express = require('express');
 const pool = require('../config/db_config');

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 jbulies
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Inicio y cierre de sesión
 const express = require('express');
 const bcrypt = require('bcrypt');

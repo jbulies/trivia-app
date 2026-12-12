@@ -1,3 +1,6 @@
+-- SPDX-FileCopyrightText: 2026 jbulies
+-- SPDX-License-Identifier: AGPL-3.0-or-later
+
 -- Crear la base de datos si no existe 
 CREATE DATABASE IF NOT EXISTS trivia_db
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

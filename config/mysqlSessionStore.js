@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 jbulies
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 const pool = require('./db_config');

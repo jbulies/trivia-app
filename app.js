@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 jbulies
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 require('dotenv').config();
 const express = require('express');
 const path = require('path');

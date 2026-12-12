@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "Trivia App"
+abstract: >-
+  Trivia App is a web application for running oral quiz competitions in the
+  classroom on a projector, with teams by level or sharing a common question
+  bank, plus an individual mode for seminars and oral assessments. It handles
+  the per-question timer, turns and a live scoreboard by rounds, and lets
+  teachers write, export and import their own games.
+authors:
+  - given-names: "José Ramón"
+    family-names: "Bulies Cruz"
+    orcid: "https://orcid.org/0009-0001-2226-6630"
+version: "3.0.0"
+date-released: "2026-12-12"
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/jbulies/trivia-app"
+keywords:
+  - trivia
+  - quiz game
+  - classroom
+  - medical education

@@ -123,4 +123,14 @@ trivia-app/
 
 Hecho con Node.js, Express 5, MySQL, EJS, TinyMCE, bcrypt, multer y sanitize-html.
 
-<p align="center">Desarrollado por <a href="https://www.instagram.com/pepebulies">jbulies</a></p>
+## Cómo citar / How to cite
+
+<!-- [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
+
+Si usas Trivia App en tu docencia o en una publicación, cítala con los datos de [`CITATION.cff`](CITATION.cff). En GitHub, el botón **Cite this repository** de la columna derecha da la cita en formato APA y BibTeX.
+
+If you use Trivia App in your teaching or in a publication, please cite it using the metadata in [`CITATION.cff`](CITATION.cff). On GitHub, the **Cite this repository** button in the right sidebar provides the citation in APA and BibTeX formats.
+
+> Bulies Cruz, J. R. (2026). *Trivia App* (Version 3.0.0) [Computer software]. <https://github.com/jbulies/trivia-app>
+
+<p align="center">Desarrollado por jbulies</p>

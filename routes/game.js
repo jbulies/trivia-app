@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 jbulies
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Tablero y partida en curso
 const express = require('express');
 const pool = require('../config/db_config');

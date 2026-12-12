@@ -8,7 +8,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "AGPL-3.0-or-later",
   "description": "Aplicación web interactiva de trivia para el aula y los encuentros de conocimientos",
   "dependencies": {
     "bcrypt": "^6.0.0",

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 jbulies
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 // Gestión de usuarios (solo administradores)
 const express = require('express');
 const bcrypt = require('bcrypt');

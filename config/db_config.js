@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 jbulies
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 const mysql = require('mysql2/promise');
 
 // Pool de conexiones a MySQL

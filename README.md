@@ -4,7 +4,7 @@
 
 # Trivia App
 
-Competencias de preguntas orales para el aula, listas para el proyector.
+Oral quiz competitions for the classroom, ready for the projector.
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
@@ -12,59 +12,63 @@ Competencias de preguntas orales para el aula, listas para el proyector.
 ![EJS](https://img.shields.io/badge/EJS-B4CA65?logo=ejs&logoColor=black)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25109007.svg)](https://doi.org/10.5281/zenodo.25109007)
 
-<img src="docs/img/tablero.png" alt="Tablero de una partida por niveles: casillas de tres equipos, algunas respondidas con acierto o fallo, el turno del Segundo año y el marcador en vivo" width="860" />
+<img src="docs/img/board.png" alt="Board of a match by level: tiles of three teams, some answered right or wrong, Second year's turn and the live scoreboard" width="860" />
 
 </div>
 
-## Qué es
+## What it is
 
-Trivia App sirve para dirigir una competencia de preguntas entre equipos: una clase dividida en grupos o un encuentro de conocimientos entre estudiantes de distintos años. También sirve para seminarios y evaluaciones orales individuales. El profesor prepara sus juegos, los proyecta y la aplicación lleva el tiempo, los turnos y el marcador.
+Trivia App runs a quiz competition between teams: a class split into groups, or a knowledge contest between students from different years. It also works for seminars and individual oral assessments. The teacher prepares their games and puts them on the projector, and the app keeps track of the time, the turns and the score.
 
-## Modos de juego
+The interface is available in English, Spanish and Portuguese. It follows the browser's language, and it can be changed from the menu or the sign-in page.
 
-| Modo | Para qué sirve | Cómo se juega |
+## Game modes
+
+| Mode | What it is for | How it is played |
 | --- | --- | --- |
-| **Por niveles** | Equipos de distinto nivel, por ejemplo primer, segundo y tercer año | Cada equipo tiene sus preguntas, de su color. Las casillas de los equipos sin turno se ven atenuadas. |
-| **Banco común** | Equipos del mismo nivel | Todos responden del mismo banco. El equipo en turno elige cualquier casilla, que toma su color. |
-| **Individual** | Seminarios y evaluaciones orales | Sin equipos ni marcador. El profesor califica por su cuenta; la aplicación marca las preguntas respondidas y muestra el avance. |
+| **By level** | Teams of different levels, for example first, second and third year | Each team has its own questions, in its color. The tiles of the teams that do not have the turn are dimmed. |
+| **Shared bank** | Teams of the same level | Everyone answers from the same bank. The team whose turn it is picks any tile, which takes its color. |
+| **Individual** | Seminars and oral assessments | No teams and no scoreboard. The teacher grades on their own; the app marks the answered questions and shows the progress. |
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/pregunta.png" alt="Pregunta con imagen, cronómetro en anillo y botones Correcto e Incorrecto" /></td>
-    <td width="50%"><img src="docs/img/resultados.png" alt="Pantalla de resultados: gana el Primer año, con la clasificación y los aciertos y fallos de cada equipo" /></td>
+    <td width="50%"><img src="docs/img/question.png" alt="Question with an image, ring timer and Wrong and Correct buttons" /></td>
+    <td width="50%"><img src="docs/img/results.png" alt="Results screen: First year wins, with the ranking and each team's right and wrong answers" /></td>
   </tr>
   <tr>
-    <td align="center">Pregunta con imagen y cronómetro</td>
-    <td align="center">Resultados al terminar</td>
+    <td align="center">Question with an image and timer</td>
+    <td align="center">Results at the end</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/img/banco-comun.png" alt="Presentación de un juego de banco común con la ola de colores de los equipos" /></td>
-    <td width="50%"><img src="docs/img/individual.png" alt="Tablero del modo individual con diez preguntas respondidas y la tarjeta de avance" /></td>
+    <td width="50%"><img src="docs/img/shared-bank.png" alt="Presentation of a shared bank game with the wave of team colors" /></td>
+    <td width="50%"><img src="docs/img/individual.png" alt="Individual mode board with ten answered questions and the progress card" /></td>
   </tr>
   <tr>
-    <td align="center">Presentación en banco común</td>
-    <td align="center">Seminario individual</td>
+    <td align="center">Shared bank presentation</td>
+    <td align="center">Individual seminar</td>
   </tr>
 </table>
 
-## Características
+## Features
 
-- **Pensada para proyectar:** tablero grande que se ajusta a la pantalla, tarjeta del turno con el color del equipo y marcador en vivo al lado.
-- **Preguntas con tiempo:** cronómetro en anillo que pasa a ámbar y a rojo en los últimos segundos. El tiempo por pregunta se elige por juego, de 15 segundos a 5 minutos.
-- **Marcador por rondas:** una ronda se cierra cuando todos los equipos han respondido lo mismo, y la ronda en curso se ve desde el primer acierto.
-- **Resultados al terminar:** quién gana (o si hay empate), la clasificación y los aciertos y fallos de cada equipo.
-- **Varios juegos por profesor:** de 2 a 4 equipos con nombre y color propios, hasta 30 preguntas por equipo (60 en el modo individual), con texto enriquecido e imágenes.
-- **Exportar e importar** un juego completo en un archivo, para respaldarlo o compartirlo. Ver [Archivo de juego](docs/archivo-de-juego.md).
-- **La partida se conserva** al recargar la página: casillas respondidas, turno y marcador.
-- **Usuarios y roles:** administrador y usuario, contraseñas cifradas con bcrypt y bloqueo temporal tras 10 intentos fallidos.
+- **Made for the projector:** a large board that fits the screen, a turn card in the team's color and a live scoreboard beside it.
+- **Timed questions:** a ring timer that turns amber and then red in the last seconds. The time per question is set for each game, from 15 seconds to 5 minutes.
+- **Scoreboard by rounds:** a round closes when every team has answered the same number of questions, and the current round shows from the first correct answer.
+- **Results at the end:** who wins (or whether there is a tie), the ranking and each team's right and wrong answers.
+- **Several games per teacher:** 2 to 4 teams with their own name and color, up to 30 questions per team (60 in individual mode), with rich text and images.
+- **Export and import** a whole game as a file, to back it up or share it. See [Game file](docs/game-file.md).
+- **The match is kept** when the page is reloaded: answered tiles, turn and score.
+- **Users and roles:** administrator and user, passwords hashed with bcrypt and a temporary lockout after 10 failed attempts.
+- **Three languages:** English, Spanish and Portuguese, detected from the browser.
+- **Built-in help:** a Help page in the menu explains the game modes, how a match is played and how to prepare and import games.
 
-<p align="center"><img src="docs/img/juegos.png" alt="Página Mis juegos con un juego de cada modo" width="720" /></p>
+<p align="center"><img src="docs/img/games.png" alt="My games page with one game of each mode" width="720" /></p>
 
-## Instalación
+## Installation
 
-Requisitos: [Node.js](https://nodejs.org/) 18 o superior y [MySQL](https://www.mysql.com/) 8 o [MariaDB](https://mariadb.org/) 10.2 o superior.
+Requirements: [Node.js](https://nodejs.org/) 18 or later and [MySQL](https://www.mysql.com/) 8 or [MariaDB](https://mariadb.org/) 10.2 or later.
 
-1. Clonar el repositorio e instalar las dependencias:
+1. Clone the repository and install the dependencies:
 
    ```bash
    git clone https://github.com/jbulies/trivia-app.git
@@ -72,66 +76,65 @@ Requisitos: [Node.js](https://nodejs.org/) 18 o superior y [MySQL](https://www.m
    npm install
    ```
 
-2. Crear la base de datos (crea `trivia_db`, sus tablas, un usuario administrador y su primer juego):
+2. Create the database (this creates `trivia_db`, its tables, an administrator user and their first game):
 
    ```bash
    mysql -u root -p < config/database.sql
    ```
 
-3. Copiar `.env.example` a `.env` y ajustar los valores:
+3. Copy `.env.example` to `.env` and adjust the values:
 
-   | Variable | Descripción | Por defecto |
+   | Variable | Description | Default |
    | --- | --- | --- |
-   | `DB_HOST` | Servidor de MySQL | `localhost` |
-   | `DB_USER` | Usuario de MySQL | `root` |
-   | `DB_PASSWORD` | Contraseña de MySQL | (vacía) |
-   | `DB_NAME` | Nombre de la base de datos | `trivia_db` |
-   | `PORT` | Puerto del servidor | `3000` |
-   | `URL` | URL pública de la aplicación | `http://localhost:3000` |
-   | `SESSION_SECRET` | Secreto para firmar las sesiones | — |
+   | `DB_HOST` | MySQL server | `localhost` |
+   | `DB_USER` | MySQL user | `root` |
+   | `DB_PASSWORD` | MySQL password | (empty) |
+   | `DB_NAME` | Database name | `trivia_db` |
+   | `PORT` | Server port | `3000` |
+   | `URL` | Public URL of the app | `http://localhost:3000` |
+   | `SESSION_SECRET` | Secret used to sign the sessions | — |
 
-4. Iniciar la aplicación y abrir <http://localhost:3000>:
+4. Start the app and open <http://localhost:3000>:
 
    ```bash
    npm start
    ```
 
-El acceso inicial es el usuario `admin` con la contraseña `admin123`. Conviene cambiarla después del primer inicio de sesión.
+The first sign-in is the user `admin` with the password `admin123`. Change it after signing in for the first time.
 
-Para probarla sin escribir preguntas, [`examples/metodologia-de-la-investigacion.json`](examples/metodologia-de-la-investigacion.json) es un juego completo de 36 preguntas en banco común: se carga en **Administrar juegos** con **Importar juego**.
+To try it without writing questions, [`examples/metodologia-de-la-investigacion.json`](examples/metodologia-de-la-investigacion.json) is a complete 36-question shared bank game (in Spanish, on research methodology): load it in **Manage games** with **Import game**.
 
-## Uso
+## Usage
 
-1. En **Administrar juegos**, crear un juego (o usar el que ya existe) y ajustar sus equipos.
-2. Con el botón **Preguntas** de cada juego, agregar sus preguntas.
-3. En el tablero, elegir el juego con **Nueva partida**.
-4. Presentar el juego y, cuando todo esté listo, pulsar **Comenzar**.
-5. Los equipos eligen casillas por turnos y el profesor marca cada respuesta como correcta o incorrecta.
+1. In **Manage games**, create a game (or use the one that already exists) and set up its teams.
+2. With the **Questions** button of each game, add its questions.
+3. On the board, choose the game with **New match**.
+4. Present the game and, when everything is ready, press **Start**.
+5. The teams pick tiles in turns and the teacher marks each answer as correct or wrong.
 
-## Estructura del proyecto
+## Project structure
 
 ```text
 trivia-app/
-├── app.js        # Servidor Express: configuración y registro de rutas
-├── routes/       # Sesión, tablero, juegos, preguntas y usuarios
-├── lib/          # Juegos y partida, archivo de juego, autenticación, sesiones, imágenes
-├── config/       # Esquema de la base de datos y conexión
-├── views/        # Plantillas EJS
-├── examples/     # Juego de ejemplo para importar
-├── docs/         # Archivo de juego y capturas
-└── assets/       # CSS, JavaScript, imágenes, sonidos y fuente (Lexend, licencia OFL)
+├── app.js        # Express server: setup and route registration
+├── routes/       # Session, board, games, questions, users and help
+├── lib/          # Games and matches, game file, authentication, sessions, images, translations
+├── locales/      # Interface texts in English, Spanish and Portuguese
+├── config/       # Database schema and connection
+├── views/        # EJS templates
+├── examples/     # Example game to import
+├── docs/         # Game file and screenshots
+└── assets/       # CSS, JavaScript, images, sounds and font (Lexend, OFL license)
 ```
 
-Hecho con Node.js, Express 5, MySQL, EJS, TinyMCE, bcrypt, multer y sanitize-html.
+Built with Node.js, Express 5, MySQL, EJS, TinyMCE, bcrypt, multer and sanitize-html.
 
-## Cómo citar / How to cite
+## How to cite
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25109007.svg)](https://doi.org/10.5281/zenodo.25109007)
 
-Si usas Trivia App en tu docencia o en una publicación, cítala con los datos de [`CITATION.cff`](CITATION.cff). En GitHub, el botón **Cite this repository** de la columna derecha da la cita en formato APA y BibTeX.
-
 If you use Trivia App in your teaching or in a publication, please cite it using the metadata in [`CITATION.cff`](CITATION.cff). On GitHub, the **Cite this repository** button in the right sidebar provides the citation in APA and BibTeX formats.
 
-> Bulies Cruz, J. R. (2026). *Trivia App* (Version 3.0.0) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25109007>
+> Bulies Cruz, J. R. (2026). *Trivia App* (Version 3.1.0) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25109007>
 
-<p align="center">Desarrollado por jbulies</p>
+<p align="center"><sub>License GNU AGPL v3 or later · Developed by jbulies</sub></p>

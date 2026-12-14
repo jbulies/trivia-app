@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 jbulies
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Inicio y cierre de sesión
+// Sign in and sign out
 const express = require('express');
 const bcrypt = require('bcrypt');
 const pool = require('../config/db_config');
@@ -10,9 +10,9 @@ const { cleanText, sendServerError } = require('../lib/utils');
 
 const router = express.Router();
 
-// Límite de intentos de inicio de sesión fallidos por dirección IP
+// Limit of failed sign-in attempts per IP address
 const LOGIN_MAX_ATTEMPTS = 10;
-const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutos
+const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const failedLogins = new Map();
 
 function isLoginBlocked(ip) {
@@ -34,7 +34,7 @@ function registerFailedLogin(ip) {
     }
 }
 
-// Limpia periódicamente los registros caducados
+// Periodically removes expired entries
 setInterval(() => {
     const now = Date.now();
     for (const [ip, entry] of failedLogins) {
@@ -44,7 +44,7 @@ setInterval(() => {
 
 router.get('/login', (req, res) => {
     if (req.session.authenticated) {
-        return res.redirect('/'); // Evita que usuarios autenticados vean el login
+        return res.redirect('/'); // Signed-in users do not see the sign-in page
     }
     res.render('login', { error: req.query.error });
 });
@@ -61,7 +61,7 @@ router.post('/login', async (req, res) => {
     }
 
     try {
-        // Usuario con distinción de mayúsculas y minúsculas
+        // Case-sensitive username
         const [[user]] = await pool.query('SELECT id, password FROM users WHERE BINARY username = ?', [username]);
         const isPasswordValid = user ? await bcrypt.compare(password, user.password) : false;
 
@@ -72,7 +72,7 @@ router.post('/login', async (req, res) => {
 
         failedLogins.delete(req.ip);
 
-        // Nueva sesión para evitar reutilizar un identificador anterior
+        // New session, so an earlier identifier is never reused
         req.session.regenerate(async (err) => {
             if (err) return sendServerError(req, res, err);
             req.session.authenticated = true;
@@ -92,7 +92,7 @@ router.post('/login', async (req, res) => {
 router.post('/logout', (req, res) => {
     req.session.destroy((err) => {
         if (err) {
-            return res.status(500).json({ success: false, message: 'Error al cerrar sesión.' });
+            return res.status(500).json({ success: false, message: req.t('errors.logout') });
         }
         res.clearCookie(SESSION_COOKIE);
         res.redirect('/login');

@@ -1,0 +1,547 @@
+{
+  "app": {
+    "name": "Trivia App",
+    "developedBy": "Desarrollado por jbulies",
+    "goToBoard": "Ir al tablero",
+    "menu": "Menú",
+    "close": "Cerrar",
+    "language": "Idioma"
+  },
+  "menu": {
+    "board": "Tablero",
+    "score": "Marcador",
+    "newMatch": "Nueva partida",
+    "manageGames": "Administrar juegos",
+    "manageQuestions": "Administrar preguntas",
+    "manageUsers": "Administrar usuarios",
+    "logout": "Cerrar sesión",
+    "help": "Ayuda"
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "saveChanges": "Guardar cambios",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "actions": "Acciones",
+    "name": "Nombre",
+    "mode": "Modo",
+    "teams": "Equipos",
+    "team": "Equipo",
+    "questions": "Preguntas",
+    "question": "Pregunta",
+    "answer": "Respuesta",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "imageOptional": "Imagen (opcional)",
+    "questionImage": "Imagen de la pregunta"
+  },
+  "modes": {
+    "levels": "Por niveles",
+    "shared": "Banco común",
+    "individual": "Individual"
+  },
+  "modesLower": {
+    "levels": "por niveles",
+    "shared": "banco común",
+    "individual": "individual"
+  },
+  "count": {
+    "questions": {
+      "one": "{count} pregunta",
+      "other": "{count} preguntas"
+    },
+    "teams": {
+      "one": "{count} equipo",
+      "other": "{count} equipos"
+    },
+    "games": {
+      "one": "{count} juego",
+      "other": "{count} juegos"
+    },
+    "users": {
+      "one": "{count} usuario",
+      "other": "{count} usuarios"
+    }
+  },
+  "time": {
+    "minutes": {
+      "one": "{count} minuto",
+      "other": "{count} minutos"
+    },
+    "seconds": {
+      "one": "{count} segundo",
+      "other": "{count} segundos"
+    },
+    "join": "{a} y {b}"
+  },
+  "colors": {
+    "amarillo": "Amarillo",
+    "rojo": "Rojo",
+    "azul": "Azul",
+    "morado": "Morado"
+  },
+  "teamNames": {
+    "amarillo": "Equipo Amarillo",
+    "rojo": "Equipo Rojo",
+    "azul": "Equipo Azul",
+    "morado": "Equipo Morado"
+  },
+  "defaults": {
+    "gameName": "Mi juego"
+  },
+  "login": {
+    "title": "Iniciar sesión",
+    "intro": "Inicia sesión para preparar y jugar tus partidas.",
+    "blocked": "Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.",
+    "invalid": "Nombre de usuario o contraseña incorrectos.",
+    "submit": "Iniciar sesión"
+  },
+  "board": {
+    "boardLabel": "Tablero",
+    "score": "Marcador",
+    "viewDetail": "Ver detalle",
+    "viewResults": "Ver resultados",
+    "timeLeft": "Tiempo restante: ",
+    "seconds": "segundos",
+    "back": "Volver",
+    "showAnswer": "Mostrar respuesta",
+    "wrong": "Incorrecto",
+    "correct": "Correcto",
+    "answered": "Respondida",
+    "backToBoard": "Volver al tablero",
+    "pointsByRound": "Puntos por ronda",
+    "matchOver": "Partida terminada",
+    "ranking": "Clasificación",
+    "viewBoard": "Ver tablero",
+    "roundDetail": "Detalle por rondas",
+    "newMatch": "Nueva partida",
+    "newMatchWarning": "El marcador y las preguntas respondidas de la partida actual se perderán.",
+    "chooseGame": "Elige el juego:",
+    "start": "Empezar"
+  },
+  "games": {
+    "pageTitle": "Mis juegos",
+    "headerTitle": "Juegos",
+    "subtitle": {
+      "one": "{count} juego. Abre sus preguntas, edítalo o exporta una copia.",
+      "other": "{count} juegos. Abre sus preguntas, edítalos o exporta una copia."
+    },
+    "importGame": "Importar juego",
+    "newGame": "Nuevo juego",
+    "perQuestion": "{time} por pregunta",
+    "noTeams": "Sin equipos",
+    "fill": "{count} de {capacity}",
+    "moreActionsFor": "Más acciones de {name}",
+    "moreActions": "Más acciones",
+    "export": "Exportar a un archivo",
+    "deleteGame": "Eliminar juego",
+    "namePlaceholder": "Por ejemplo: Encuentro de conocimientos 2027",
+    "modeLevelsText": "Cada equipo tiene sus propias preguntas, por ejemplo una por año de la carrera.",
+    "modeSharedText": "Todos los equipos responden del mismo banco, por turnos.",
+    "modeIndividualText": "Seminarios y evaluaciones orales: sin equipos ni marcador.",
+    "teamsHelp": "Se llamarán por su color. Puedes cambiar nombres y colores después.",
+    "questionsPerTeam": "Preguntas por equipo",
+    "numberOfQuestions": "Número de preguntas",
+    "questionsHelpShared": "En banco común, el banco admite esta cantidad multiplicada por el número de equipos.",
+    "questionsHelpIndividual": "Hasta {max} preguntas.",
+    "timePerQuestion": "Tiempo por pregunta",
+    "timeHelp": "El mismo para todas las preguntas. Se puede cambiar después.",
+    "createGame": "Crear juego",
+    "gameFile": "Archivo del juego (.json)",
+    "importHelp": "Se crea un juego nuevo con sus equipos, preguntas e imágenes; tus juegos actuales no cambian. Puedes importar un juego exportado desde esta página o prepararlo tú a partir de la",
+    "template": "plantilla de ejemplo",
+    "editGame": "Editar juego",
+    "timeHelpEdit": "Si hay una partida en curso, se aplica desde la siguiente pregunta.",
+    "addTeam": "Añadir equipo",
+    "teamsHelpEdit": "Solo se puede quitar el último equipo. En un juego por niveles, su grupo de preguntas debe estar vacío."
+  },
+  "questions": {
+    "pageTitle": "Preguntas",
+    "game": "Juego",
+    "modeIndividual": "Individual, sin equipos",
+    "modeWithTeams": "{mode}, {teams}",
+    "summary": "{mode}, {count} de {capacity} preguntas",
+    "shuffle": "Reordenar al azar",
+    "newQuestion": "Nueva pregunta",
+    "gameFull": "El juego está completo",
+    "listTitle": "Preguntas de {name}",
+    "search": "Buscar en preguntas y respuestas",
+    "filterByTeam": "Filtrar por equipo",
+    "allTeams": "Todos los equipos",
+    "emptyTitle": "Este juego todavía no tiene preguntas.",
+    "emptyHelp": "Añádelas con \"Nueva pregunta\" o importa un juego completo desde la página de juegos.",
+    "number": "N.º",
+    "thumbAlt": "Imagen de la pregunta {number}",
+    "noMatches": "Ninguna pregunta coincide con la búsqueda.",
+    "addQuestion": "Añadir pregunta",
+    "editQuestion": "Editar pregunta",
+    "noImage": "No contiene imagen",
+    "deleteImage": "Eliminar imagen"
+  },
+  "users": {
+    "pageTitle": "Usuarios",
+    "subtitle": {
+      "one": "{count} usuario. Cada uno tiene sus propios juegos y preguntas.",
+      "other": "{count} usuarios. Cada uno tiene sus propios juegos y preguntas."
+    },
+    "newUser": "Nuevo usuario",
+    "user": "Usuario",
+    "role": "Rol",
+    "you": "tú",
+    "admin": "Administrador",
+    "regular": "Usuario",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "isAdmin": "¿Es administrador?",
+    "addUser": "Añadir usuario",
+    "editUser": "Editar usuario",
+    "keepPassword": "Dejar vacío para mantener la actual"
+  },
+  "errors": {
+    "invalidRequest": "Petición no válida.",
+    "tooLarge": "El contenido es demasiado grande.",
+    "server": "Error interno del servidor.",
+    "sessionExpired": "Tu sesión ha expirado. Inicia sesión de nuevo.",
+    "accessDenied": "Acceso denegado.",
+    "logout": "Error al cerrar sesión.",
+    "imageTooLarge": "La imagen no puede superar los 5 MB.",
+    "imageType": "Solo se permiten imágenes JPG, PNG, GIF o WEBP.",
+    "fileTooLarge": "El archivo no puede superar los 60 MB.",
+    "fileUnreadable": "No se pudo leer el archivo.",
+    "noQuestions": "El juego no tiene preguntas.",
+    "teamWithoutQuestions": "{names} no tiene preguntas.",
+    "teamsWithoutQuestions": "{names} no tienen preguntas.",
+    "gameName": "El nombre del juego es obligatorio (máximo 100 caracteres).",
+    "gameMode": "Elige un modo de juego válido.",
+    "questionSeconds": "El tiempo por pregunta debe estar entre {min} y {max} segundos.",
+    "individualQuestions": "El número de preguntas debe estar entre 1 y {max}.",
+    "questionsPerTeam": "Las preguntas por equipo deben estar entre 1 y {max}.",
+    "teamCount": "El juego debe tener entre {min} y {max} equipos.",
+    "teamName": "Cada equipo necesita un nombre (máximo 50 caracteres).",
+    "teamNameRepeated": "Dos equipos no pueden tener el mismo nombre.",
+    "teamColor": "Elige un color válido para cada equipo.",
+    "teamColorRepeated": "Cada equipo debe tener un color distinto.",
+    "tooManyQuestions": "El juego tiene {count} preguntas y con esta configuración solo caben {capacity}.",
+    "teamFallback": "el equipo {number}",
+    "removeTeamWithQuestions": {
+      "one": "{name} tiene 1 pregunta. Muévela a otro equipo o bórrala antes de quitarlo.",
+      "other": "{name} tiene {count} preguntas. Muévelas a otro equipo o bórralas antes de quitarlo."
+    },
+    "teamOverLimit": "{name} tiene {count} preguntas y el nuevo límite por equipo es {limit}.",
+    "questionNotFound": "Pregunta no encontrada.",
+    "invalidAnswer": "Respuesta no válida.",
+    "alreadyAnswered": "Esta pregunta ya fue respondida.",
+    "gameNotFound": "Juego no encontrado.",
+    "onlyGame": "No puedes eliminar tu único juego.",
+    "chooseFile": "Elige un archivo para importar.",
+    "importFailed": "No se importó el juego. Corrige estos problemas en el archivo:",
+    "cannotPlay": "No se puede jugar \"{name}\": {problem}",
+    "bankFull": "El banco de preguntas está completo.",
+    "groupFull": "El grupo de {name} está completo.",
+    "emptyQuestion": "La pregunta y la respuesta no pueden estar vacías.",
+    "chooseTeam": "Elige un equipo válido.",
+    "numberConflict": "No se pudo asignar un número a la pregunta. Inténtalo de nuevo.",
+    "nothingToReorder": "No hay preguntas para reordenar.",
+    "noImage": "La pregunta no tiene imagen.",
+    "userRequired": "Nombre, apellidos y usuario son obligatorios.",
+    "fieldLength": "Los campos no pueden superar los 255 caracteres.",
+    "passwordRequired": "La contraseña es obligatoria.",
+    "usernameTaken": "El nombre de usuario ya está en uso.",
+    "usernameTakenOther": "El nombre de usuario ya está en uso por otro usuario.",
+    "userNotFound": "Usuario no encontrado.",
+    "ownAdmin": "No puedes quitarte a ti mismo el rol de administrador.",
+    "deleteSelf": "No puedes eliminar tu propia cuenta."
+  },
+  "success": {
+    "gameCreated": "Juego creado con éxito.",
+    "gameUpdated": "Juego actualizado con éxito.",
+    "gameDeleted": "Juego eliminado con éxito.",
+    "imported": "Juego \"{name}\" importado con {questions}.",
+    "importedRenamed": "Juego importado como \"{name}\" con {questions}, porque ya tenías uno llamado \"{original}\".",
+    "questionAdded": "Pregunta agregada con éxito.",
+    "questionUpdated": "Pregunta actualizada con éxito.",
+    "questionDeleted": "Pregunta eliminada con éxito.",
+    "reordered": "Preguntas reordenadas correctamente.",
+    "imageDeleted": "Imagen eliminada correctamente.",
+    "userAdded": "Usuario agregado con éxito.",
+    "userUpdated": "Usuario actualizado con éxito.",
+    "userDeleted": "Usuario, juegos y preguntas eliminados con éxito."
+  },
+  "file": {
+    "templateFileName": "plantilla-juego",
+    "exportFallback": "juego",
+    "invalidJson": "El archivo no es un JSON válido.{where} {hint}",
+    "jsonWhere": " Revisa la línea {line}, columna {column}.",
+    "jsonHint": "Suele deberse a una coma de más o de menos, a unas comillas sin cerrar o a un salto de línea dentro de un texto (escríbelo como \\n).",
+    "imageFormat": "la imagen debe ir como \"data:image/...;base64,...\" (JPG, PNG, GIF o WEBP).",
+    "imageType": "solo se admiten imágenes JPG, PNG, GIF o WEBP.",
+    "imageSize": "la imagen no puede superar los 5 MB.",
+    "imageDamaged": "el contenido de la imagen no corresponde a su tipo o está dañado.",
+    "imageNotText": "la imagen debe ser un texto.",
+    "unknownKey": "{where}: el campo \"{key}\" no existe. Los campos válidos son: {valid}.",
+    "notObject": "El archivo debe contener un objeto JSON, entre llaves { }.",
+    "formatValue": "El campo \"{field}\" debe ser \"{value}\".",
+    "version": "Este archivo es de la versión {version} del formato y la aplicación solo lee la versión {supported}.",
+    "name": "El campo \"{field}\" es obligatorio (texto de hasta 100 caracteres).",
+    "mode": "El campo \"{field}\" debe ser {values}.",
+    "whereGame": "Juego",
+    "whereQuestions": "Preguntas",
+    "whereBank": "Banco",
+    "whereTeam": "Equipo {number} de la lista",
+    "whereQuestion": "{where}, pregunta {number}",
+    "notList": "{where}: \"{field}\" debe ser una lista entre corchetes [ ].",
+    "braces": "{where}: debe ir entre llaves { }.",
+    "missingText": "{where}: falta el texto de \"{field}\".",
+    "seconds": "\"{field}\" debe ser un número entero entre {min} y {max} (por ejemplo, 90 para un minuto y medio).",
+    "individualTeams": "El modo \"{mode}\" no tiene equipos: quita el campo \"{field}\".",
+    "individualPerTeam": "El modo \"{mode}\" no tiene equipos: para limitar las preguntas usa \"{max}\".",
+    "integerRange": "\"{field}\" debe ser un número entero entre 1 y {max}.",
+    "maxExceeded": "Hay {count} preguntas y \"{field}\" es {max}. Súbelo o quita preguntas.",
+    "tooManyIndividual": "Hay demasiadas preguntas: como máximo caben {max}.",
+    "maxOnlyIndividual": "\"{field}\" solo se usa en el modo \"{mode}\". Con equipos, usa \"{perTeam}\".",
+    "teamsList": "El campo \"{field}\" debe ser una lista de {min} a {max} equipos, entre corchetes [ ].",
+    "teamName": "{where}: el nombre debe ser un texto de hasta 50 caracteres.",
+    "teamColor": "{where}: el color debe ser uno de estos: {colors}.",
+    "teamColorUsed": "{where}: el color \"{color}\" ya lo usa otro equipo.",
+    "teamNameRepeated": "Dos equipos no pueden tener el mismo nombre.",
+    "sharedTeamQuestions": "{where}: en modo \"{mode}\" las preguntas van en la lista \"{field}\" del juego, no dentro de cada equipo.",
+    "levelsQuestions": "En modo \"{mode}\" las preguntas van dentro de cada equipo. Para un banco común a todos, usa \"{modeField}\": \"{shared}\".",
+    "bankOverflow": "El banco tiene {count} preguntas y solo caben {capacity} ({perTeam} por equipo). Sube \"{field}\" o quita preguntas.",
+    "teamOverflow": "Hay un equipo con {count} preguntas y \"{field}\" es {perTeam}. Súbelo o quita preguntas.",
+    "tooManyPerTeam": "Hay demasiadas preguntas: como máximo caben {max} por equipo.",
+    "template": {
+      "name": "Encuentro de conocimientos",
+      "teams": [
+        "Primer año",
+        "Segundo año",
+        "Tercer año"
+      ],
+      "q1": "¿Cuántos huesos tiene el cuerpo humano adulto?",
+      "a1": "206",
+      "q2": "¿Qué órgano produce la insulina?",
+      "a2": "El páncreas.",
+      "q3": "Menciona las cuatro cavidades del corazón.",
+      "a3": "Aurícula derecha\nAurícula izquierda\nVentrículo derecho\nVentrículo izquierdo",
+      "q4": "<p>¿Qué es la <strong>homeostasis</strong>?</p>",
+      "a4": "<p>El mantenimiento del <em>equilibrio</em> del medio interno del organismo.</p>",
+      "q5": "¿Cuál es el valor normal de la glucemia en ayunas?",
+      "a5": "Entre 70 y 100 mg/dL."
+    }
+  },
+  "help": {
+    "pageTitle": "Ayuda",
+    "title": "Cómo funciona Trivia App",
+    "intro": "Trivia App sirve para dirigir competencias de preguntas orales en el proyector. El profesor prepara los juegos, muestra el tablero y califica cada respuesta; la aplicación lleva el tiempo, los turnos y el marcador.",
+    "contents": "Contenido",
+    "backToTop": "Volver arriba",
+    "sections": [
+      {
+        "id": "start",
+        "title": "Para empezar",
+        "steps": [
+          "En **Administrar juegos**, crea un juego o usa el que ya tienes. Elige su modo, sus equipos y el tiempo por pregunta.",
+          "Abre las **Preguntas** del juego y agrégalas, o importa un juego completo desde un archivo.",
+          "En el tablero, abre el menú y elige el juego con **Nueva partida**.",
+          "Presenta el juego a la clase y pulsa **Comenzar** cuando todos estén listos."
+        ]
+      },
+      {
+        "id": "modes",
+        "title": "Modos de juego",
+        "items": [
+          "**Por niveles:** cada equipo tiene sus propias preguntas, de su color. Sirve cuando los equipos son de distinto nivel, por ejemplo primer, segundo y tercer año. Las casillas de los equipos que no juegan se ven atenuadas.",
+          "**Banco común:** todos los equipos responden del mismo banco. El equipo en turno elige cualquier casilla libre, que toma su color.",
+          "**Individual:** para seminarios y evaluaciones orales. No hay equipos, turnos ni marcador: la aplicación marca las preguntas respondidas y muestra el avance, y el profesor califica por su cuenta."
+        ]
+      },
+      {
+        "id": "match",
+        "title": "Cómo se juega una partida",
+        "items": [
+          "Cada partida empieza con la presentación del juego: su nombre y el tablero. En el banco común, una ola con los colores de los equipos recorre el tablero mientras explicas las reglas.",
+          "La tarjeta del turno indica qué equipo juega. El equipo elige una casilla y la pregunta se abre con el cronómetro en marcha.",
+          "El anillo del cronómetro pasa a ámbar y luego a rojo en los últimos segundos, y suena un aviso al acabarse el tiempo. Que se acabe el tiempo no califica la respuesta: decides tú.",
+          "**Mostrar respuesta** descubre la respuesta. Márcala como **Correcto** (un punto) o **Incorrecto**; en ambos casos el turno pasa al equipo siguiente. **Volver** regresa al tablero sin calificar, y la pregunta queda disponible.",
+          "En el modo individual hay un solo botón, **Respondida**.",
+          "Una ronda se cierra cuando todos los equipos han respondido el mismo número de preguntas. **Marcador**, en el menú, muestra los puntos de cada ronda.",
+          "Al calificar la última pregunta aparecen los resultados: el ganador (o el empate), la clasificación y los aciertos y fallos de cada equipo."
+        ],
+        "note": "La partida se conserva aunque se recargue la página. **Nueva partida** vuelve a empezar desde cero, con el mismo juego u otro."
+      },
+      {
+        "id": "games",
+        "title": "Preparar los juegos",
+        "items": [
+          "Cada usuario tiene sus propios juegos. Un juego tiene nombre, modo, de 2 a 4 equipos con nombre y color, y un tiempo por pregunta de 15 segundos a 5 minutos.",
+          "El número de preguntas por equipo fija el tamaño del tablero: hasta 30 por equipo, o hasta 60 preguntas en el modo individual.",
+          "**Editar** permite cambiar todo esto después. Si cambian los equipos o el modo, las preguntas se mueven con ellos.",
+          "El botón **…** de cada juego permite exportarlo a un archivo o eliminarlo."
+        ]
+      },
+      {
+        "id": "questions",
+        "title": "Escribir las preguntas",
+        "items": [
+          "En **Administrar preguntas**, elige el juego en la parte superior de la página. En el modo por niveles, cada pregunta pertenece además a un equipo.",
+          "Preguntas y respuestas admiten texto con formato: negrita, cursiva, listas, enlaces. Una pregunta puede llevar una imagen (JPG, PNG, GIF o WEBP, de hasta 5 MB).",
+          "El buscador y el filtro por equipo ayudan a encontrar una pregunta en una lista larga.",
+          "**Reordenar al azar** cambia el orden de las preguntas en el tablero."
+        ]
+      },
+      {
+        "id": "files",
+        "title": "Importar y exportar",
+        "items": [
+          "**Exportar a un archivo** guarda el juego completo, con sus equipos, preguntas e imágenes, en un archivo .json. Sirve de copia de seguridad o para compartir el juego con otro profesor.",
+          "**Importar juego**, en la página de juegos, carga uno de esos archivos. Siempre crea un juego nuevo: tus juegos actuales no cambian.",
+          "También puedes escribir las preguntas fuera de la aplicación: descarga la plantilla desde el diálogo **Importar juego**, complétala con un editor de texto e impórtala.",
+          "Si el archivo tiene errores, no se importa nada y la aplicación muestra una lista con cada uno y dónde está, por ejemplo la línea y la columna de una coma que falta."
+        ]
+      },
+      {
+        "id": "accounts",
+        "title": "Idioma y usuarios",
+        "items": [
+          "La interfaz está en inglés, español y portugués. Sigue el idioma del navegador, y se puede cambiar al final del menú o en la página de inicio de sesión.",
+          "Los administradores agregan y editan usuarios en **Administrar usuarios**. Cada usuario solo ve sus propios juegos y preguntas.",
+          "Tras 10 intentos fallidos de inicio de sesión, el acceso se bloquea durante un tiempo."
+        ]
+      }
+    ]
+  },
+  "client": {
+    "sessionExpired": "Tu sesión ha expirado. Inicia sesión de nuevo.",
+    "unexpectedResponse": "Respuesta inesperada del servidor.",
+    "closeNotice": "Cerrar aviso",
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "logoutFailed": "No se pudo cerrar la sesión.",
+    "tile": "Pregunta {number}",
+    "tileAnswered": "Pregunta {number}, respondida",
+    "tileCorrect": "Pregunta {number}, respondida por {team}: correcta",
+    "tileWrong": "Pregunta {number}, respondida por {team}: incorrecta",
+    "hintLevels": "Cada equipo responde las casillas de su color.",
+    "hintShared": "Las casillas son de todos: responde el equipo en turno.",
+    "hintIndividual": "Abre las casillas en el orden que quieras.",
+    "start": "Comenzar",
+    "presentation": "Presentación",
+    "progress": "Avance",
+    "doneOfTotal": "{done} de {total}",
+    "questionsAnswered": "preguntas respondidas",
+    "progressLabel": "Respondidas: {done} de {total}",
+    "turn": "Turno",
+    "anyTile": "Elige cualquier casilla",
+    "ownTile": "Elige una casilla de su color",
+    "startFailed": "No se pudo comenzar la partida.",
+    "answering": "Responde: ",
+    "loadFailed": "No se pudieron cargar los datos de la partida.",
+    "cannotPlay": "No se puede jugar: {problem} Elige otro juego en Nueva partida o completa sus preguntas.",
+    "questionNotFound": "Pregunta no encontrada",
+    "questionOf": "Pregunta {number} de {total}",
+    "alreadyAnswered": "Esta pregunta ya fue respondida",
+    "questionLoadFailed": "No se pudo cargar la pregunta.",
+    "minutes": "minutos",
+    "seconds": "segundos",
+    "saveFailed": "No se pudo guardar la respuesta.",
+    "matchOver": "Partida terminada",
+    "roundOpen": "Ronda {number} en curso",
+    "round": "Ronda {number}",
+    "points": {
+      "one": "{count} punto",
+      "other": "{count} puntos"
+    },
+    "pointUnit": {
+      "one": "punto",
+      "other": "puntos"
+    },
+    "liveProgress": {
+      "one": "{done} de {count} pregunta respondida",
+      "other": "{done} de {count} preguntas respondidas"
+    },
+    "tie": "Empate",
+    "winner": "Ganador",
+    "leading": "Va ganando",
+    "roundHeader": "Ronda",
+    "inProgress": " · en curso",
+    "pending": "por responder",
+    "total": "Total",
+    "soloDone": {
+      "one": "Se respondió la pregunta",
+      "other": "Se respondieron las {count} preguntas"
+    },
+    "wins": "Gana {team}",
+    "winnerDetail": "{points} · {hits} de {total} aciertos",
+    "tieDetail": "{names} · {points} cada uno",
+    "noWinner": "Sin ganador",
+    "noPoints": "Ningún equipo sumó puntos",
+    "ordinal": {
+      "other": "{count}.º"
+    },
+    "hits": {
+      "one": "{count} acierto",
+      "other": "{count} aciertos"
+    },
+    "misses": {
+      "one": "{count} fallo",
+      "other": "{count} fallos"
+    },
+    "recordDetail": "{hits} de {total} aciertos · {percent}",
+    "noAnswers": "Sin preguntas respondidas",
+    "noTeams": "sin equipos",
+    "gameOption": "{teams}, {mode}, {questions}",
+    "gameOptionProblem": ". No se puede jugar: {problem}",
+    "gamesLoadFailed": "No se pudieron cargar los juegos.",
+    "emptyQuestion": "La pregunta y la respuesta no pueden estar vacías.",
+    "deleteImageTitle": "¿Eliminar la imagen?",
+    "deleteImageMessage": "La pregunta se quedará sin imagen. El archivo se borra del servidor.",
+    "deleteImage": "Eliminar imagen",
+    "deleteQuestionTitle": "¿Eliminar esta pregunta?",
+    "deleteQuestionMessage": "\"{text}\". Se borra con su respuesta e imagen y no se puede deshacer.",
+    "deleteQuestion": "Eliminar pregunta",
+    "filterAll": {
+      "one": "{count} pregunta",
+      "other": "{count} preguntas"
+    },
+    "filterSome": "{shown} de {total} preguntas",
+    "reorderTitle": "¿Reordenar las preguntas al azar?",
+    "reorderLevels": "Las preguntas cambiarán de orden al azar en el tablero. Cada una se queda en su equipo. No se puede deshacer.",
+    "reorderOther": "Las preguntas cambiarán de orden al azar en el tablero. No se puede deshacer.",
+    "reorder": "Reordenar",
+    "addUserFailed": "Ocurrió un error inesperado al agregar el usuario.",
+    "deleteUserTitle": "¿Eliminar este usuario?",
+    "deleteUserMessage": "{name} dejará de poder entrar, y se borrarán sus juegos y sus preguntas. No se puede deshacer.",
+    "theUser": "El usuario",
+    "deleteUser": "Eliminar usuario",
+    "numberOfQuestions": "Número de preguntas",
+    "questionsPerTeam": "Preguntas por equipo",
+    "upTo": "Hasta {max} preguntas.",
+    "sharedHelp": "En banco común, el banco admite esta cantidad multiplicada por el número de equipos.",
+    "teamNameLabel": "Nombre del equipo {number}",
+    "teamColorLabel": "Color del equipo {number}",
+    "remove": "Quitar",
+    "secondsOption": "{count} segundos",
+    "modeToLevels": "Las preguntas se repartirán entre los equipos en su orden actual, llenando un equipo tras otro. Después revisa a qué equipo quedó cada una.",
+    "modeToIndividual": "Todas las preguntas pasarán a un único banco y el juego dejará de tener equipos.",
+    "modeToShared": "Todas las preguntas pasarán a un banco común y dejarán de pertenecer a un equipo.",
+    "modeTitle": "¿Cambiar el modo del juego?",
+    "changeMode": "Cambiar el modo",
+    "importing": "Importando...",
+    "importGame": "Importar juego",
+    "deleteGameTitle": "¿Eliminar este juego?",
+    "deleteGameMessage": "\"{name}\" se borrará con todas sus preguntas e imágenes. No se puede deshacer.",
+    "deleteGame": "Eliminar juego",
+    "teamCount": {
+      "one": "{count} equipo",
+      "other": "{count} equipos"
+    },
+    "questionCount": {
+      "one": "{count} pregunta",
+      "other": "{count} preguntas"
+    },
+    "mode_levels": "por niveles",
+    "mode_shared": "banco común",
+    "mode_individual": "individual"
+  }
+}

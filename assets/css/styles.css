@@ -2,20 +2,20 @@
    SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /* ==========================================================================
-   Trivia App: hoja de estilos
-   1. Fuente
-   2. Variables (colores, espacios, radios, sombras)
+   Trivia App: style sheet
+   1. Font
+   2. Variables (colors, spacing, radii, shadows)
    3. Base
-   4. Estructura común (cabecera, menú, pie, contenedores)
-   5. Componentes (botones, formularios, tarjetas, tablas, modales, avisos)
-   6. Pantallas: tablero, pregunta y marcador
-   7. Pantallas: juegos, preguntas, usuarios e inicio de sesión
-   8. Adaptación a pantallas pequeñas
+   4. Shared layout (header, menu, footer, containers)
+   5. Components (buttons, forms, cards, tables, dialogs, notices)
+   6. Screens: board, question and scoreboard
+   7. Screens: games, questions, users and sign-in
+   8. Small screens
    ========================================================================== */
 
 
-/* 1. Fuente
-   Lexend (licencia SIL OFL, ver /fonts/OFL.txt), alojada en la app: no depende de internet.
+/* 1. Font
+   Lexend (SIL OFL license, see /fonts/OFL.txt), hosted by the app: no internet needed.
    ========================================================================== */
 
 @font-face {
@@ -38,27 +38,27 @@
 
 
 /* 2. Variables
-   Los colores de los equipos NO están aquí: vienen del servidor (TEAM_COLORS en lib/game.js)
-   y se reservan para los equipos. La interfaz usa el verde de la marca y grises pizarra.
+   Team colors are NOT here: they come from the server (TEAM_COLORS in lib/game.js)
+   and are reserved for the teams. The interface uses the brand green and slate grays.
    ========================================================================== */
 
 :root {
-    /* Marca */
-    --brand: #1A7D62;            /* botones y acciones principales (texto blanco 5:1) */
+    /* Brand */
+    --brand: #1A7D62;            /* buttons and main actions (white text 5:1) */
     --brand-hover: #136650;
-    --brand-strong: #13664F;     /* texto verde sobre fondos claros */
-    --brand-soft: #E3F2EC;       /* fondos suaves de marca */
+    --brand-strong: #13664F;     /* green text on light backgrounds */
+    --brand-soft: #E3F2EC;       /* soft brand backgrounds */
 
-    /* Neutros */
-    --ink: #1E2A32;              /* texto principal */
-    --muted: #5B6670;            /* texto secundario (4.5:1 o más sobre --bg) */
-    --bg: #F3F5F4;               /* fondo de página */
-    --surface: #FFFFFF;          /* tarjetas */
-    --surface-2: #F6F8F7;        /* cabeceras de tabla, hover */
-    --line: #E2E7E5;             /* bordes suaves */
-    --line-strong: #CCD5D1;      /* bordes de campos y botones secundarios */
+    /* Neutrals */
+    --ink: #1E2A32;              /* main text */
+    --muted: #5B6670;            /* secondary text (4.5:1 or more on --bg) */
+    --bg: #F3F5F4;               /* page background */
+    --surface: #FFFFFF;          /* cards */
+    --surface-2: #F6F8F7;        /* table headers, hover */
+    --line: #E2E7E5;             /* soft borders */
+    --line-strong: #CCD5D1;      /* borders of fields and secondary buttons */
 
-    /* Estados */
+    /* States */
     --success: #2E7D32;
     --success-soft: #E7F4E8;
     --danger: #C62828;
@@ -66,11 +66,11 @@
     --danger-soft: #FDECEC;
     --warning: #F59E0B;
 
-    /* Colores propios de los modos (no son de equipo) */
-    --slate: #37474F;            /* presentación del juego */
-    --mode-individual: #455A64;  /* modo individual (pizarra); script.js usa el mismo valor */
+    /* Colors of the modes (not team colors) */
+    --slate: #37474F;            /* game presentation */
+    --mode-individual: #455A64;  /* individual mode (slate); script.js uses the same value */
 
-    /* Forma */
+    /* Shape */
     --radius-sm: 8px;
     --radius: 10px;
     --radius-lg: 16px;
@@ -79,10 +79,10 @@
     --shadow: 0 4px 14px rgba(16, 32, 40, 0.08);
     --shadow-lg: 0 24px 56px rgba(16, 32, 40, 0.22);
 
-    /* Tipografía */
+    /* Typography */
     --font: 'Lexend', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-    /* Foco visible con teclado */
+    /* Visible keyboard focus */
     --focus-ring: 0 0 0 3px rgba(26, 125, 98, 0.35);
 }
 
@@ -128,10 +128,10 @@ a:hover {
 }
 
 .hidden {
-    /* La visibilidad la gestiona script.js con style.display; la clase solo marca el estado inicial */
+    /* script.js manages visibility with style.display; the class only marks the initial state */
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text for screen readers only */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -145,10 +145,10 @@ a:hover {
 }
 
 
-/* 4. Estructura común
+/* 4. Shared layout
    ========================================================================== */
 
-/* Cabecera de todas las páginas (views/partials/header.ejs) */
+/* Header of every page (views/partials/header.ejs) */
 .app-header {
     display: flex;
     align-items: center;
@@ -208,7 +208,7 @@ a:hover {
     flex: 1;
 }
 
-/* Menú desplegable */
+/* Dropdown menu */
 .dropdown {
     position: relative;
     flex: none;
@@ -272,13 +272,56 @@ a:hover {
     color: var(--ink);
 }
 
-.dropdown-menu li:last-child {
+.dropdown-menu li:has(#logoutButton),
+.dropdown-menu .menu-languages {
     margin-top: 6px;
     padding-top: 6px;
     border-top: 1px solid var(--line);
 }
 
-/* Pie del tablero: solo la autoría */
+/* Language selector at the end of the menu: a small label and EN | ES | PT on one row */
+.menu-section-label {
+    display: block;
+    padding: 6px 14px 2px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.language-switch {
+    display: flex;
+    gap: 2px;
+    margin: 4px 8px 6px;
+    padding: 3px;
+    background-color: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.dropdown-menu .language-switch a {
+    flex: 1;
+    padding: 6px 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+
+.dropdown-menu .language-switch a:hover {
+    background-color: var(--surface);
+    color: var(--ink);
+}
+
+.dropdown-menu .language-switch a[aria-current="true"],
+.dropdown-menu .language-switch a[aria-current="true"]:hover {
+    background-color: var(--brand);
+    color: #fff;
+}
+
+/* Board footer: authorship only */
 .footer {
     padding: 16px 24px;
     color: var(--muted);
@@ -290,7 +333,7 @@ a:hover {
     margin: 0;
 }
 
-/* Contenedor de las páginas de gestión */
+/* Container of the management pages */
 .admin-container {
     width: 100%;
     max-width: 1200px;
@@ -299,12 +342,12 @@ a:hover {
 }
 
 
-/* 5. Componentes
+/* 5. Components
    ========================================================================== */
 
-/* --- Botones ---
-   :where() deja la especificidad en cero: cualquier clase (casillas del tablero, botón del
-   ojo de la contraseña, Comenzar...) gana sin tener que anular estas reglas. */
+/* --- Buttons ---
+   :where() keeps specificity at zero: any class (board tiles, the password eye
+   button, Start...) wins without having to override these rules. */
 :where(button) {
     display: inline-flex;
     align-items: center;
@@ -327,7 +370,7 @@ a:hover {
     background-color: var(--brand-hover);
 }
 
-/* Secundario: contorno neutro */
+/* Secondary: neutral outline */
 .secondary-button,
 .edit-button,
 .button-link.export-link {
@@ -343,7 +386,7 @@ a:hover {
     color: var(--ink);
 }
 
-/* Peligro: contorno rojo, se rellena al pasar el ratón */
+/* Danger: red outline, filled on hover */
 .delete-button,
 #deleteImageButton {
     background-color: var(--surface);
@@ -358,7 +401,7 @@ a:hover {
     color: #FFFFFF;
 }
 
-/* Enlace con aspecto de botón principal (p. ej. "Preguntas" en la lista de juegos) */
+/* Link that looks like a main button (e.g. "Questions" in the games list) */
 .button-link {
     display: inline-flex;
     align-items: center;
@@ -379,14 +422,14 @@ a:hover {
     color: #FFFFFF;
 }
 
-/* Deshabilitados (p. ej. calificar una pregunta ya respondida) */
+/* Disabled (e.g. grading a question that is already answered) */
 button:disabled,
 button:disabled:hover {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* --- Formularios --- */
+/* --- Forms --- */
 .form-group {
     margin-bottom: 18px;
     text-align: left;
@@ -438,7 +481,7 @@ button:disabled:hover {
     color: #8A949C;
 }
 
-/* Casillas de verificación (¿Es administrador?) */
+/* Checkboxes (Administrator) */
 .form-group label:has(> input[type="checkbox"]) {
     display: inline-flex;
     align-items: center;
@@ -455,7 +498,7 @@ input[type="radio"] {
     accent-color: var(--brand);
 }
 
-/* Selector de archivo */
+/* File picker */
 .form-group input[type="file"] {
     max-width: 100%;
     font-family: inherit;
@@ -487,7 +530,7 @@ input[type="radio"] {
     font-weight: normal;
 }
 
-/* Campo de contraseña con el botón del ojo */
+/* Password field with the eye button */
 .password-field {
     position: relative;
     width: 100%;
@@ -496,7 +539,7 @@ input[type="radio"] {
 
 .password-field > input {
     display: block;
-    padding-right: 48px; /* deja sitio al botón del ojo */
+    padding-right: 48px; /* leaves room for the eye button */
 }
 
 .password-toggle {
@@ -541,7 +584,7 @@ input[type="radio"] {
     display: block;
 }
 
-/* --- Tarjetas (cajas blancas) --- */
+/* --- Cards (white boxes) --- */
 .panel,
 .table-container {
     margin: 0 auto 20px;
@@ -559,7 +602,7 @@ input[type="radio"] {
     font-weight: 600;
 }
 
-/* --- Tablas --- */
+/* --- Tables --- */
 table {
     width: 100%;
     border-collapse: separate;
@@ -601,16 +644,16 @@ tbody tr:hover td {
     min-width: 165px;
 }
 
-/* Editar / Eliminar en una sola línea */
-.admin-container td[data-label="Acciones"] {
+/* Edit / Delete on a single line */
+.admin-container td.cell-actions {
     white-space: nowrap;
 }
 
-.admin-container td[data-label="Acciones"] > button + button {
+.admin-container td.cell-actions > button + button {
     margin-left: 6px;
 }
 
-/* --- Modales --- */
+/* --- Dialogs --- */
 .modal {
     display: none;
     position: fixed;
@@ -676,7 +719,7 @@ tbody tr:hover td {
     stroke-linecap: round;
 }
 
-/* --- Avisos (script.js los muestra y les pone is-success o is-error) --- */
+/* --- Message boxes (script.js shows them and adds is-success or is-error) --- */
 .message-box {
     display: none;
     margin-bottom: 16px;
@@ -694,7 +737,7 @@ tbody tr:hover td {
     color: #8E1B1B;
 }
 
-/* --- Avisos flotantes (notify() en script.js) --- */
+/* --- Floating notices (notify() in script.js) --- */
 .toast-region {
     position: fixed;
     right: 20px;
@@ -787,7 +830,7 @@ tbody tr:hover td {
     stroke-linecap: round;
 }
 
-/* En el móvil ocupan el ancho, con el mismo margen a cada lado */
+/* On phones they take the full width, with the same margin on each side */
 @media (max-width: 480px) {
     .toast-region {
         right: 12px;
@@ -802,7 +845,7 @@ tbody tr:hover td {
     to { opacity: 1; transform: none; }
 }
 
-/* --- Entrada de los diálogos: el fondo se funde y la caja sube un poco --- */
+/* --- Dialog entrance: the backdrop fades in and the box rises slightly --- */
 .modal[style*="block"] {
     animation: modal-fade 0.18s ease-out;
 }
@@ -821,7 +864,7 @@ tbody tr:hover td {
     to { opacity: 1; transform: none; }
 }
 
-/* --- Confirmación (confirmDialog() en script.js) --- */
+/* --- Confirmation (confirmDialog() in script.js) --- */
 .confirm-modal {
     z-index: 200;
 }
@@ -876,7 +919,7 @@ tbody tr:hover td {
     margin-top: 20px;
 }
 
-/* Acción destructiva confirmada: botón rojo relleno */
+/* Confirmed destructive action: filled red button */
 .danger-button {
     border-color: var(--danger);
     background-color: var(--danger);
@@ -889,7 +932,7 @@ tbody tr:hover td {
     color: #FFFFFF;
 }
 
-/* --- Equipos con su color --- */
+/* --- Teams with their color --- */
 .team-chips {
     display: inline-flex;
     flex-wrap: wrap;
@@ -913,12 +956,12 @@ tbody tr:hover td {
 }
 
 
-/* 6. Pantallas: tablero, pregunta y marcador
-   Pensadas para el proyector (1280×720 o más): el tablero ocupa todo el alto disponible.
-   Los colores de equipo y de cada modo los pone script.js; aquí solo la forma.
+/* 6. Screens: board, question and scoreboard
+   Designed for the projector (1280x720 or more): the board fills all the available height.
+   script.js sets the team and mode colors; this file only sets the shapes.
    ========================================================================== */
 
-/* Escenario: todo lo que hay bajo la cabecera. El pie del tablero queda debajo, fuera de la vista. */
+/* Stage: everything below the header. The board footer stays below it, out of view. */
 .stage {
     display: flex;
     flex-direction: column;
@@ -929,7 +972,7 @@ tbody tr:hover td {
     padding: 24px 28px;
 }
 
-/* --- Tablero --- */
+/* --- Board --- */
 .board-view {
     display: grid;
     grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 400px);
@@ -961,7 +1004,7 @@ tbody tr:hover td {
     overflow-y: auto;
 }
 
-/* Aviso si el juego no se puede jugar */
+/* Notice when the game cannot be played */
 #gameProblem {
     max-width: 640px;
     margin: 0 0 16px;
@@ -973,7 +1016,7 @@ tbody tr:hover td {
     text-align: center;
 }
 
-/* Cuadrícula: script.js calcula las columnas (--cols) y el tamaño de las casillas (--tile) */
+/* Grid: script.js works out the columns (--cols) and the tile size (--tile) */
 .grid {
     --tile: 80px;
     --cols: 6;
@@ -985,7 +1028,7 @@ tbody tr:hover td {
     align-content: center;
 }
 
-/* Casillas: los colores los pone script.js según el modo de juego */
+/* Tiles: script.js sets the colors according to the game mode */
 .button {
     width: var(--tile);
     height: var(--tile);
@@ -1015,11 +1058,11 @@ tbody tr:hover td {
     outline-offset: 3px;
 }
 
-/* Casilla respondida: llena = libre, contorno = respondida.
-   Fondo blanco, aro del color del equipo que la respondió e icono grande de acierto o fallo. */
+/* Answered tile: filled = free, outlined = answered.
+   White background, ring in the color of the team that answered it and a large correct or wrong icon. */
 .button.answered {
     background-color: #FFFFFF;
-    /* Un filo oscuro por fuera del aro: el amarillo, casi sin contraste con el blanco, sigue marcando la casilla */
+    /* A thin dark edge outside the ring: yellow, with almost no contrast on white, still marks the tile */
     box-shadow: inset 0 0 0 1px rgba(16, 32, 40, 0.22), inset 0 0 0 max(4px, calc(var(--tile) * 0.075)) var(--team, #9E9E9E), 0 2px 6px rgba(16, 32, 40, 0.08);
 }
 
@@ -1035,21 +1078,21 @@ tbody tr:hover td {
     color: var(--danger);
 }
 
-/* Modo individual: respondida sin acierto ni fallo, con el número en gris (4.6:1 sobre blanco, también en el móvil) */
+/* Individual mode: answered with no correct or wrong mark, number in gray (4.6:1 on white, also on phones) */
 .button.answered.plain {
     color: #6B767E;
 }
 
-/* Por niveles: casillas libres de los equipos que no tienen el turno. Es la casilla normal, atenuada:
-   script.js le pone un tono claro del color del equipo y el número en gris oscuro. Sin aro (el aro
-   es solo de las respondidas) y sin sombra. Se pueden abrir. */
+/* By level: free tiles of the teams without the turn. The normal tile, dimmed:
+   script.js gives it a light tone of the team color and the number in dark gray. No ring (the ring
+   is only for answered tiles) and no shadow. They can still be opened. */
 .button.off-turn {
     box-shadow: none;
 }
 
-/* Por niveles: respondidas de los equipos que no tienen el turno. Se atenúan como sus libres: el aro
-   lleva un tono claro del color (script.js lo pone en --team), el filo es más suave, no hay sombra
-   y el acierto o el fallo se ven en tonos apagados; se siguen distinguiendo por la forma del icono. */
+/* By level: answered tiles of the teams without the turn. Dimmed like their free ones: the ring
+   takes a light tone of the color (script.js sets it in --team), the edge is softer, there is no shadow
+   and correct or wrong show in muted tones; they are still told apart by the icon shape. */
 .button.answered.off-turn {
     box-shadow: inset 0 0 0 1px rgba(16, 32, 40, 0.1), inset 0 0 0 max(4px, calc(var(--tile) * 0.075)) var(--team, #E0E0E0);
 }
@@ -1072,7 +1115,7 @@ tbody tr:hover td {
     stroke-linejoin: round;
 }
 
-/* Al calificar: el trazo se dibuja y la casilla da un pequeño rebote */
+/* On grading: the stroke is drawn and the tile bounces slightly */
 .button.just-answered {
     animation: answered-settle 0.35s ease-out;
 }
@@ -1097,12 +1140,12 @@ tbody tr:hover td {
     100% { transform: scale(1); }
 }
 
-/* Ola de colores de la presentación en banco común: fundido lento, con un retraso por casilla */
+/* Color wave of the shared bank presentation: slow fade, with a delay per tile */
 #main.wave .button {
     transition: background-color 2s ease-in-out var(--wave-delay, 0ms), color 2s ease-in-out var(--wave-delay, 0ms), transform 0.2s, opacity 0.3s;
 }
 
-/* --- Tarjeta del turno: equipo en turno, presentación o avance (modo individual) --- */
+/* --- Turn card: team whose turn it is, presentation or progress (individual mode) --- */
 .turn-card {
     display: flex;
     flex-direction: column;
@@ -1133,14 +1176,14 @@ tbody tr:hover td {
     font-size: 1rem;
 }
 
-/* Presentación del juego: tarjeta neutra con el nombre y el botón Comenzar */
+/* Game presentation: neutral card with the name and the Start button */
 .turn-card.presenting {
     background-color: var(--slate);
     color: #FFFFFF;
 }
 
-/* El nombre del juego, como mucho en dos líneas: uno largo no empuja el marcador fuera de la pantalla
-   (el nombre completo está también en la cabecera) */
+/* The game name, two lines at most: a long one does not push the scoreboard off the screen
+   (the full name is also in the header) */
 .turn-card.presenting .turn-name {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -1177,7 +1220,7 @@ tbody tr:hover td {
     outline-offset: 3px;
 }
 
-/* Modo individual: barra de avance */
+/* Individual mode: progress bar */
 .progress-bar {
     display: block;
     height: 8px;
@@ -1195,7 +1238,7 @@ tbody tr:hover td {
     transition: width 0.4s ease-out;
 }
 
-/* --- Marcador en vivo (al lado del tablero) --- */
+/* --- Live scoreboard (beside the board) --- */
 .live-score {
     display: flex;
     flex-direction: column;
@@ -1220,7 +1263,7 @@ tbody tr:hover td {
     font-weight: 600;
 }
 
-/* Etiqueta verde: "Ronda 2 en curso", "Va ganando"... */
+/* Green label: "Round 2 in progress", "Leading"... */
 .round-badge {
     padding: 4px 10px;
     border-radius: 999px;
@@ -1297,10 +1340,10 @@ tbody tr:hover td {
     font-size: 0.9375rem;
 }
 
-/* --- Resultados ---
-   Al terminar la partida, en lugar del tablero: el ganador en grande (medallón de su color con un
-   trofeo; en un empate, uno por equipo, solapados) y la clasificación, con una tira de aciertos y
-   fallos por equipo. Modo individual (.solo): una tarjeta centrada, sin clasificación. */
+/* --- Results ---
+   When the match ends, instead of the board: the winner in large type (a medal in its color with a
+   trophy; in a tie, one per team, overlapping) and the ranking, with a strip of correct and wrong
+   answers per team. Individual mode (.solo): a centered card, without ranking. */
 .results-view {
     display: flex;
     flex-direction: column;
@@ -1328,7 +1371,7 @@ tbody tr:hover td {
     box-shadow: var(--shadow-sm);
 }
 
-/* Dos círculos suaves del color del ganador, de fondo */
+/* Two soft circles in the winner's color, in the background */
 .results-hero::before,
 .results-hero::after {
     content: '';
@@ -1576,13 +1619,13 @@ tbody tr:hover td {
     margin-left: auto;
 }
 
-/* Junto al tablero, con la partida terminada */
+/* Beside the board, once the match is over */
 .results-button {
     width: 100%;
     flex: none;
 }
 
-/* Modo individual: una tarjeta centrada con los botones dentro */
+/* Individual mode: a centered card with the buttons inside */
 .results-view.solo {
     justify-content: center;
     align-items: center;
@@ -1634,7 +1677,7 @@ tbody tr:hover td {
     margin-left: 0;
 }
 
-/* Entrada al terminar la partida: la tarjeta del ganador, su medallón y después cada fila */
+/* Entrance when the match ends: the winner card, its medal and then each row */
 .results-view.entering .results-hero {
     animation: results-in 0.5s ease-out both;
 }
@@ -1658,7 +1701,7 @@ tbody tr:hover td {
     to { opacity: 1; transform: none; }
 }
 
-/* --- Pregunta --- */
+/* --- Question --- */
 .question-page {
     width: 100%;
     max-width: 1180px;
@@ -1682,7 +1725,7 @@ tbody tr:hover td {
     min-height: 40px;
 }
 
-/* "Responde: Equipo N", en el color del equipo */
+/* "Answering: Team N", in the team's color */
 .turn-info {
     display: inline-flex;
     align-items: center;
@@ -1737,7 +1780,7 @@ tbody tr:hover td {
     height: auto;
 }
 
-/* Imagen de la pregunta: cabe entera sin empujar los botones fuera de la pantalla */
+/* Question image: fits whole without pushing the buttons off the screen */
 .question-page #questionImage {
     align-self: center;
     max-width: 100%;
@@ -1749,17 +1792,17 @@ tbody tr:hover td {
     border-radius: var(--radius-lg);
 }
 
-/* Con la respuesta a la vista, la imagen se reduce para que los botones de calificar sigan en pantalla */
+/* With the answer shown, the image shrinks so the grading buttons stay on screen */
 .question-page.answer-shown #questionImage {
     max-height: min(450px, 22vh);
 }
 
-/* Con imagen, el texto es algo más pequeño para dejarle sitio */
+/* With an image, the text is slightly smaller to make room for it */
 .question-page.has-image .question-text {
     font-size: clamp(1.375rem, 2.2vw, 1.875rem);
 }
 
-/* Cronómetro: anillo del color del equipo (lo pone script.js); ámbar al final y rojo en los últimos segundos */
+/* Timer: ring in the team's color (set by script.js); amber near the end and red in the last seconds */
 .timer {
     --ring: var(--brand);
     position: relative;
@@ -1837,8 +1880,8 @@ tbody tr:hover td {
     50% { transform: scale(1.08); }
 }
 
-/* Respuesta */
-/* Recibe el foco al mostrarse (script.js), pero no se llega a él con Tab: sin marco de foco */
+/* Answer */
+/* Receives focus when shown (script.js), but cannot be reached with Tab: no focus outline */
 .answer-panel:focus {
     outline: none;
 }
@@ -1871,7 +1914,7 @@ tbody tr:hover td {
     to { opacity: 1; transform: none; }
 }
 
-/* Botones: Volver y Mostrar respuesta a la izquierda; calificar, grandes, a la derecha */
+/* Buttons: Back and Show answer on the left; grading, large, on the right */
 .question-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1946,7 +1989,7 @@ tbody tr:hover td {
     stroke-linejoin: round;
 }
 
-/* --- Marcador --- */
+/* --- Scoreboard --- */
 .score-page {
     width: 100%;
     max-width: 1180px;
@@ -1981,7 +2024,7 @@ tbody tr:hover td {
     font-weight: 600;
 }
 
-/* Una tarjeta por equipo, de más a menos puntos */
+/* One card per team, from most to fewest points */
 .score-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -2054,7 +2097,7 @@ tbody tr:hover td {
     font-variant-numeric: tabular-nums;
 }
 
-/* Tabla por rondas */
+/* Table by rounds */
 .score-table {
     padding: 20px 8px 8px;
     overflow-x: auto;
@@ -2132,7 +2175,7 @@ tbody tr:hover td {
     font-weight: 700;
 }
 
-/* Lista de juegos al empezar una partida */
+/* List of games when starting a match */
 .game-options {
     margin: 0 0 18px;
     padding: 0;
@@ -2217,10 +2260,10 @@ tbody tr:hover td {
 }
 
 
-/* 7. Pantallas: juegos, preguntas, usuarios e inicio de sesión
+/* 7. Screens: games, questions, users and sign-in
    ========================================================================== */
 
-/* --- Cabecera de cada página de gestión: título (o selector) a la izquierda, acciones a la derecha --- */
+/* --- Header of each management page: title (or selector) on the left, actions on the right --- */
 .page-head {
     display: flex;
     flex-wrap: wrap;
@@ -2247,7 +2290,7 @@ tbody tr:hover td {
     gap: 10px;
 }
 
-/* --- Diálogos de formulario --- */
+/* --- Form dialogs --- */
 .modal-content.modal-wide {
     width: min(100%, 760px);
 }
@@ -2262,7 +2305,7 @@ tbody tr:hover td {
     border-top: 1px solid var(--line);
 }
 
-/* Campos en columnas cuando caben (Equipos / Preguntas / Tiempo; Nombre / Apellidos) */
+/* Fields in columns when they fit (Teams / Questions / Time; First name / Last name) */
 .form-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -2274,7 +2317,7 @@ tbody tr:hover td {
     max-width: none;
 }
 
-/* Modo del juego: tres tarjetas con icono */
+/* Game mode: three cards with an icon */
 .mode-cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2345,7 +2388,7 @@ tbody tr:hover td {
     line-height: 1.4;
 }
 
-/* --- Juegos --- */
+/* --- Games --- */
 .game-name {
     font-weight: 600;
 }
@@ -2386,7 +2429,7 @@ tbody tr:hover td {
     margin: 0;
 }
 
-/* Preguntas: "12 de 36" y una barra de lo que falta por llenar */
+/* Questions: "12 of 36" and a bar of how full the game is */
 .fill-count {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -2427,7 +2470,7 @@ tbody tr:hover td {
     white-space: nowrap;
 }
 
-/* Menú "…" de cada fila: Exportar y Eliminar */
+/* "…" menu of each row: Export and Delete */
 .row-menu {
     position: relative;
 }
@@ -2505,7 +2548,7 @@ tbody tr:hover td {
     color: var(--danger);
 }
 
-/* Filas de equipos en el formulario de edición */
+/* Team rows in the edit form */
 .team-row {
     display: flex;
     align-items: center;
@@ -2528,7 +2571,7 @@ tbody tr:hover td {
     padding: 9px 12px;
 }
 
-/* Errores al importar (lista que no se oculta sola) */
+/* Import errors (a list that does not hide on its own) */
 .import-errors {
     margin-top: 16px;
     padding: 16px 20px;
@@ -2556,7 +2599,7 @@ tbody tr:hover td {
     margin-top: 4px;
 }
 
-/* --- Preguntas --- */
+/* --- Questions --- */
 .game-selector {
     display: flex;
     flex-wrap: wrap;
@@ -2680,7 +2723,7 @@ tbody tr:hover td {
     border-radius: var(--radius-sm);
 }
 
-.questions-list td[data-label="Acciones"] {
+.questions-list td.cell-actions {
     white-space: nowrap;
     text-align: right;
 }
@@ -2724,7 +2767,7 @@ tbody tr:hover td {
     stroke: var(--brand);
 }
 
-/* Imagen en el diálogo de edición */
+/* Image in the edit dialog */
 .edit-question-form .form-group:has(#showImage) {
     display: flex;
     flex-wrap: wrap;
@@ -2744,7 +2787,7 @@ tbody tr:hover td {
     border-radius: var(--radius) !important;
 }
 
-/* --- Usuarios --- */
+/* --- Users --- */
 .user-cell {
     display: flex;
     align-items: center;
@@ -2790,11 +2833,11 @@ tbody tr:hover td {
     color: var(--brand-strong);
 }
 
-.users-table td[data-label="Acciones"] {
+.users-table td.cell-actions {
     text-align: right;
 }
 
-/* --- Inicio de sesión: tarjeta con el logo sobre un fondo con los colores de los equipos --- */
+/* --- Sign-in: card with the logo on a background with the team colors --- */
 .login-page {
     background:
         radial-gradient(circle at 12% 18%, rgba(242, 201, 76, 0.30) 0 90px, transparent 91px),
@@ -2868,24 +2911,142 @@ tbody tr:hover td {
     text-align: center;
 }
 
+/* Language links under the sign-in form */
+.login-languages {
+    display: flex;
+    justify-content: center;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+}
+
+.login-languages a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.login-languages a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.login-languages a[aria-current="true"] {
+    color: var(--brand-strong);
+    font-weight: 600;
+}
+
 .login-author {
     margin: 18px 0 0;
     color: var(--muted);
     font-size: 0.875rem;
 }
 
+/* --- Help page: contents on the left (fixed while scrolling), sections on the right --- */
+.help-intro {
+    max-width: 72ch;
+}
 
-/* 8. Adaptación a pantallas
+.help-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.help-contents {
+    position: sticky;
+    top: 20px;
+    margin: 0;
+    padding: 20px;
+}
+
+.help-contents h3 {
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.help-contents ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.help-contents a {
+    display: block;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.help-contents a:hover {
+    background-color: var(--surface-2);
+}
+
+.help-section {
+    margin: 0 0 16px;
+    scroll-margin-top: 20px;
+}
+
+.help-section ol,
+.help-section ul {
+    margin: 0;
+    padding-left: 1.4em;
+    max-width: 75ch;
+}
+
+.help-section li {
+    margin-bottom: 8px;
+    line-height: 1.55;
+}
+
+.help-section li::marker {
+    color: var(--brand-strong);
+    font-weight: 600;
+}
+
+.help-note {
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    max-width: 75ch;
+    background-color: var(--brand-soft);
+    border-radius: var(--radius);
+    line-height: 1.55;
+}
+
+.help-top {
+    margin: 4px 0 0;
+    text-align: right;
+}
+
+@media (max-width: 768px) {
+    .help-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .help-contents {
+        position: static;
+    }
+}
+
+
+/* 8. Small screens
    ========================================================================== */
 
 @media (min-width: 769px) {
-    .games-table td[data-label="Modo"],
-    .games-table td[data-label="Preguntas"] {
+    .games-table td.cell-mode,
+    .games-table td.cell-questions {
         white-space: nowrap;
     }
 }
 
-/* Tablero en pantallas estrechas: una sola columna (turno, tablero y marcador en vivo) */
+/* Board on narrow screens: a single column (turn, board and live scoreboard) */
 @media (max-width: 899px) {
     .stage {
         min-height: 0;
@@ -3112,8 +3273,8 @@ tbody tr:hover td {
         object-fit: contain;
     }
 
-    .questions-list td[data-label="Acciones"],
-    .users-table td[data-label="Acciones"] {
+    .questions-list td.cell-actions,
+    .users-table td.cell-actions {
         text-align: left;
     }
 
@@ -3129,7 +3290,7 @@ tbody tr:hover td {
         max-width: 100%;
     }
 
-    /* Tablas como tarjetas */
+    /* Tables as cards */
     .table-container > table {
         display: block;
         width: 100%;
@@ -3180,18 +3341,18 @@ tbody tr:hover td {
         border-bottom: 0;
     }
 
-    .admin-container .table-container > table td[data-label="Acciones"] {
+    .admin-container .table-container > table td.cell-actions {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
     }
 
-    .admin-container .table-container > table td[data-label="Acciones"]::before {
+    .admin-container .table-container > table td.cell-actions::before {
         flex-basis: 100%;
     }
 
-    .admin-container .table-container > table td[data-label="Acciones"] button {
+    .admin-container .table-container > table td.cell-actions button {
         margin: 0;
     }
 
@@ -3201,7 +3362,7 @@ tbody tr:hover td {
         object-fit: contain;
     }
 
-    /* Marcador: la tabla por rondas sigue siendo una tabla (se desplaza si no cabe) */
+    /* Scoreboard: the table by rounds stays a table (it scrolls if it does not fit) */
     #scoreTable > table {
         display: table;
         margin-top: 0;
@@ -3258,7 +3419,7 @@ tbody tr:hover td {
         font-size: 2.75rem;
     }
 
-    /* Modal de edición de preguntas */
+    /* Question edit dialog */
     #editModal .modal-content {
         max-height: 92vh;
         margin: 4vh auto;

@@ -5,11 +5,11 @@ const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 const pool = require('./db_config');
 
-// Almacén de sesiones en la tabla `sessions` de MySQL
+// Session store in the MySQL `sessions` table
 const sessionStore = new MySQLStore({
-    clearExpired: true, // Elimina automáticamente las sesiones caducadas
-    checkExpirationInterval: 15 * 60 * 1000, // Cada 15 minutos
-    expiration: 24 * 60 * 60 * 1000, // 1 día
+    clearExpired: true, // Delete expired sessions automatically
+    checkExpirationInterval: 15 * 60 * 1000, // Every 15 minutes
+    expiration: 24 * 60 * 60 * 1000, // 1 day
 }, pool);
 
 module.exports = sessionStore;

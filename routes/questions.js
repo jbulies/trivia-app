@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 jbulies
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Gestión de preguntas (dashboard)
+// Question management (dashboard)
 const express = require('express');
 const pool = require('../config/db_config');
 const { isAuthenticated } = require('../lib/auth');
@@ -11,7 +11,7 @@ const { MODES, isBankMode, getGame, getDefaultGame, listGames, isValidGroup, fin
 
 const router = express.Router();
 
-// Pregunta de un juego del usuario, o undefined
+// A question in one of the user's games, or undefined
 async function findOwnQuestion(userId, questionId) {
     const [[question]] = await pool.query(
         `SELECT q.id, q.game_id, q.group_id, q.number, q.image
@@ -22,25 +22,25 @@ async function findOwnQuestion(userId, questionId) {
     return question;
 }
 
-// Mensaje cuando un grupo ya no admite más preguntas
-const groupFullMessage = (game, groupId) => (isBankMode(game.mode)
-    ? 'El banco de preguntas está completo.'
-    : `El grupo de ${game.teams[groupId - 1].name} está completo.`);
+// Message when a group has no room for more questions
+const groupFullMessage = (game, groupId, t) => (isBankMode(game.mode)
+    ? t('errors.bankFull')
+    : t('errors.groupFull', { name: game.teams[groupId - 1].name }));
 
-// Preguntas de un juego: el indicado en ?juego=, el de la partida en curso o el primero
+// Questions of a game: the one in ?game=, the one of the current match or the first one
 router.get('/dashboard', isAuthenticated, async (req, res) => {
     try {
-        const requestedId = parseId(req.query.juego);
+        const requestedId = parseId(req.query.game);
         const currentId = req.session.game && req.session.game.gameId;
         const game = (requestedId && await getGame(pool, req.user.id, requestedId))
             || (currentId && await getGame(pool, req.user.id, currentId))
-            || await getDefaultGame(pool, req.user.id);
-        const games = await listGames(pool, req.user.id);
+            || await getDefaultGame(pool, req.user.id, req.t);
+        const games = await listGames(pool, req.user.id, req.t);
         const [rows] = await pool.query(
             'SELECT id, number, question, answer, image, group_id FROM questions WHERE game_id = ? ORDER BY group_id, number',
             [game.id]
         );
-        // Número con el que aparece en el tablero: consecutivo en el mismo orden
+        // Number shown on the board: consecutive, in the same order
         const questions = rows.map((question, index) => ({
             ...question,
             boardNumber: index + 1,
@@ -54,7 +54,7 @@ router.get('/dashboard', isAuthenticated, async (req, res) => {
     }
 });
 
-// Agregar nueva pregunta al juego indicado
+// Add a new question to the given game
 router.post('/dashboard', isAuthenticated, uploadImage('image'), async (req, res) => {
     const image = req.file ? req.file.filename : null;
     const { question, answer } = req.body;
@@ -66,44 +66,44 @@ router.post('/dashboard', isAuthenticated, uploadImage('image'), async (req, res
     };
 
     if (!hasContent(question) || !hasContent(answer)) {
-        return fail(400, 'La pregunta y la respuesta no pueden estar vacías.');
+        return fail(400, req.t('errors.emptyQuestion'));
     }
 
     try {
         const game = gameId && await getGame(pool, req.user.id, gameId);
-        if (!game) return fail(404, 'Juego no encontrado.');
+        if (!game) return fail(404, req.t('errors.gameNotFound'));
 
-        // En el banco común todas las preguntas van al grupo 1
+        // In the single-bank modes every question goes to group 1
         const groupId = isBankMode(game.mode) ? 1 : Number(req.body.group_id);
-        if (!isValidGroup(game, groupId)) return fail(400, 'Elige un equipo válido.');
+        if (!isValidGroup(game, groupId)) return fail(400, req.t('errors.chooseTeam'));
 
         const number = await findFreeNumber(pool, game, groupId);
         if (number === null) {
-            return fail(400, groupFullMessage(game, groupId));
+            return fail(400, groupFullMessage(game, groupId, req.t));
         }
 
         await pool.query(
             'INSERT INTO questions (game_id, group_id, number, question, image, answer) VALUES (?, ?, ?, ?, ?, ?)',
             [game.id, groupId, number, question, image, answer]
         );
-        res.json({ success: true, message: 'Pregunta agregada con éxito.' });
+        res.json({ success: true, message: req.t('success.questionAdded') });
     } catch (err) {
         deleteImageFile(image);
         if (err.code === 'ER_DUP_ENTRY') {
-            return res.status(409).json({ success: false, message: 'No se pudo asignar un número a la pregunta. Inténtalo de nuevo.' });
+            return res.status(409).json({ success: false, message: req.t('errors.numberConflict') });
         }
         sendServerError(req, res, err);
     }
 });
 
-// Reordenar aleatoriamente las preguntas de un juego dentro de cada grupo
+// Shuffle the questions of a game within each group
 router.post('/reorder-questions', isAuthenticated, async (req, res) => {
     const gameId = parseId(req.body.game_id);
     let connection;
     try {
         const game = gameId && await getGame(pool, req.user.id, gameId);
         if (!game) {
-            return res.status(404).json({ success: false, message: 'Juego no encontrado.' });
+            return res.status(404).json({ success: false, message: req.t('errors.gameNotFound') });
         }
 
         const [questions] = await pool.query(
@@ -111,10 +111,10 @@ router.post('/reorder-questions', isAuthenticated, async (req, res) => {
             [game.id]
         );
         if (!questions.length) {
-            return res.json({ success: false, message: 'No hay preguntas para reordenar.' });
+            return res.json({ success: false, message: req.t('errors.nothingToReorder') });
         }
 
-        // Nueva posición de cada pregunta dentro de su grupo
+        // New position of each question within its group
         const byGroup = new Map();
         questions.forEach(question => {
             if (!byGroup.has(question.group_id)) byGroup.set(question.group_id, []);
@@ -125,12 +125,12 @@ router.post('/reorder-questions', isAuthenticated, async (req, res) => {
             shuffleArray(ids).forEach((id, index) => placements.set(id, { group, number: index + 1 }));
         }
 
-        // Todo en una transacción: si algo falla, las preguntas quedan como estaban
+        // All in one transaction: if anything fails, the questions stay as they were
         connection = await pool.getConnection();
         await connection.beginTransaction();
         await placeQuestions(connection, game.id, placements);
         await connection.commit();
-        res.json({ success: true, message: 'Preguntas reordenadas correctamente.' });
+        res.json({ success: true, message: req.t('success.reordered') });
     } catch (err) {
         if (connection) await connection.rollback().catch(() => {});
         sendServerError(req, res, err);
@@ -139,7 +139,7 @@ router.post('/reorder-questions', isAuthenticated, async (req, res) => {
     }
 });
 
-// Actualizar pregunta existente
+// Update an existing question
 router.put('/dashboard/:id', isAuthenticated, uploadImage('editImage'), async (req, res) => {
     const id = parseId(req.params.id);
     const newImage = req.file ? req.file.filename : null;
@@ -150,25 +150,25 @@ router.put('/dashboard/:id', isAuthenticated, uploadImage('editImage'), async (r
         return res.status(status).json({ success: false, message });
     };
 
-    if (!id) return fail(404, 'Pregunta no encontrada.');
+    if (!id) return fail(404, req.t('errors.questionNotFound'));
     if (!hasContent(editQuestion) || !hasContent(editAnswer)) {
-        return fail(400, 'La pregunta y la respuesta no pueden estar vacías.');
+        return fail(400, req.t('errors.emptyQuestion'));
     }
 
     try {
         const question = await findOwnQuestion(req.user.id, id);
-        if (!question) return fail(404, 'Pregunta no encontrada.');
+        if (!question) return fail(404, req.t('errors.questionNotFound'));
         const game = await getGame(pool, req.user.id, question.game_id);
 
         const groupId = isBankMode(game.mode) ? 1 : Number(req.body.editGroupId);
-        if (!isValidGroup(game, groupId)) return fail(400, 'Elige un equipo válido.');
+        if (!isValidGroup(game, groupId)) return fail(400, req.t('errors.chooseTeam'));
 
-        // Si cambia de grupo, ocupa la primera posición libre del nuevo grupo
+        // If it changes group, it takes the first free position in the new group
         let number = question.number;
         if (groupId !== question.group_id) {
             number = await findFreeNumber(pool, game, groupId);
             if (number === null) {
-                return fail(400, groupFullMessage(game, groupId));
+                return fail(400, groupFullMessage(game, groupId, req.t));
             }
         }
 
@@ -177,55 +177,55 @@ router.put('/dashboard/:id', isAuthenticated, uploadImage('editImage'), async (r
             [editQuestion, editAnswer, newImage || question.image, groupId, number, id]
         );
 
-        // La imagen anterior se borra solo cuando la nueva ya está guardada
+        // The previous image is deleted only once the new one is saved
         if (newImage && question.image) {
             deleteImageFile(question.image);
         }
 
-        res.json({ success: true, message: 'Pregunta actualizada con éxito.' });
+        res.json({ success: true, message: req.t('success.questionUpdated') });
     } catch (err) {
         deleteImageFile(newImage);
         if (err.code === 'ER_DUP_ENTRY') {
-            return res.status(409).json({ success: false, message: 'No se pudo asignar un número a la pregunta. Inténtalo de nuevo.' });
+            return res.status(409).json({ success: false, message: req.t('errors.numberConflict') });
         }
         sendServerError(req, res, err);
     }
 });
 
-// Eliminar la imagen de una pregunta
+// Delete a question's image
 router.delete('/dashboard/:id/deleteImage', isAuthenticated, async (req, res) => {
     const id = parseId(req.params.id);
 
     try {
         const question = id && await findOwnQuestion(req.user.id, id);
         if (!question) {
-            return res.status(404).json({ success: false, message: 'Pregunta no encontrada.' });
+            return res.status(404).json({ success: false, message: req.t('errors.questionNotFound') });
         }
         if (!question.image) {
-            return res.status(400).json({ success: false, message: 'La pregunta no tiene imagen.' });
+            return res.status(400).json({ success: false, message: req.t('errors.noImage') });
         }
 
         await pool.query('UPDATE questions SET image = NULL WHERE id = ?', [id]);
         deleteImageFile(question.image);
-        res.json({ success: true, message: 'Imagen eliminada correctamente.' });
+        res.json({ success: true, message: req.t('success.imageDeleted') });
     } catch (err) {
         sendServerError(req, res, err);
     }
 });
 
-// Eliminar pregunta
+// Delete a question
 router.delete('/dashboard/:id', isAuthenticated, async (req, res) => {
     const id = parseId(req.params.id);
 
     try {
         const question = id && await findOwnQuestion(req.user.id, id);
         if (!question) {
-            return res.status(404).json({ success: false, message: 'Pregunta no encontrada.' });
+            return res.status(404).json({ success: false, message: req.t('errors.questionNotFound') });
         }
 
         await pool.query('DELETE FROM questions WHERE id = ?', [id]);
         deleteImageFile(question.image);
-        res.json({ success: true, message: 'Pregunta eliminada con éxito.' });
+        res.json({ success: true, message: req.t('success.questionDeleted') });
     } catch (err) {
         sendServerError(req, res, err);
     }

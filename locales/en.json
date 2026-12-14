@@ -1,0 +1,550 @@
+{
+  "app": {
+    "name": "Trivia App",
+    "developedBy": "Developed by jbulies",
+    "goToBoard": "Go to the board",
+    "menu": "Menu",
+    "close": "Close",
+    "language": "Language"
+  },
+  "menu": {
+    "board": "Board",
+    "score": "Scoreboard",
+    "newMatch": "New match",
+    "manageGames": "Manage games",
+    "manageQuestions": "Manage questions",
+    "manageUsers": "Manage users",
+    "logout": "Sign out",
+    "help": "Help"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "saveChanges": "Save changes",
+    "edit": "Edit",
+    "delete": "Delete",
+    "actions": "Actions",
+    "name": "Name",
+    "mode": "Mode",
+    "teams": "Teams",
+    "team": "Team",
+    "questions": "Questions",
+    "question": "Question",
+    "answer": "Answer",
+    "username": "Username",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "imageOptional": "Image (optional)",
+    "questionImage": "Question image"
+  },
+  "modes": {
+    "levels": "By level",
+    "shared": "Shared bank",
+    "individual": "Individual"
+  },
+  "modesLower": {
+    "levels": "by level",
+    "shared": "shared bank",
+    "individual": "individual"
+  },
+  "count": {
+    "questions": {
+      "one": "{count} question",
+      "other": "{count} questions"
+    },
+    "teams": {
+      "one": "{count} team",
+      "other": "{count} teams"
+    },
+    "games": {
+      "one": "{count} game",
+      "other": "{count} games"
+    },
+    "users": {
+      "one": "{count} user",
+      "other": "{count} users"
+    }
+  },
+  "time": {
+    "minutes": {
+      "one": "{count} minute",
+      "other": "{count} minutes"
+    },
+    "seconds": {
+      "one": "{count} second",
+      "other": "{count} seconds"
+    },
+    "join": "{a} and {b}"
+  },
+  "colors": {
+    "amarillo": "Yellow",
+    "rojo": "Red",
+    "azul": "Blue",
+    "morado": "Purple"
+  },
+  "teamNames": {
+    "amarillo": "Yellow Team",
+    "rojo": "Red Team",
+    "azul": "Blue Team",
+    "morado": "Purple Team"
+  },
+  "defaults": {
+    "gameName": "My game"
+  },
+  "login": {
+    "title": "Sign in",
+    "intro": "Sign in to prepare and play your matches.",
+    "blocked": "Too many failed attempts. Wait a few minutes and try again.",
+    "invalid": "Wrong username or password.",
+    "submit": "Sign in"
+  },
+  "board": {
+    "boardLabel": "Board",
+    "score": "Scoreboard",
+    "viewDetail": "View details",
+    "viewResults": "View results",
+    "timeLeft": "Time left: ",
+    "seconds": "seconds",
+    "back": "Back",
+    "showAnswer": "Show answer",
+    "wrong": "Wrong",
+    "correct": "Correct",
+    "answered": "Answered",
+    "backToBoard": "Back to the board",
+    "pointsByRound": "Points by round",
+    "matchOver": "Match over",
+    "ranking": "Ranking",
+    "viewBoard": "View board",
+    "roundDetail": "Round details",
+    "newMatch": "New match",
+    "newMatchWarning": "The score and the answered questions of the current match will be lost.",
+    "chooseGame": "Choose the game:",
+    "start": "Start"
+  },
+  "games": {
+    "pageTitle": "My games",
+    "headerTitle": "Games",
+    "subtitle": {
+      "one": "{count} game. Open its questions, edit it or export a copy.",
+      "other": "{count} games. Open their questions, edit them or export a copy."
+    },
+    "importGame": "Import game",
+    "newGame": "New game",
+    "perQuestion": "{time} per question",
+    "noTeams": "No teams",
+    "fill": "{count} of {capacity}",
+    "moreActionsFor": "More actions for {name}",
+    "moreActions": "More actions",
+    "export": "Export to a file",
+    "deleteGame": "Delete game",
+    "namePlaceholder": "For example: Knowledge contest 2027",
+    "modeLevelsText": "Each team has its own questions, for example one team per year of the degree.",
+    "modeSharedText": "All teams answer from the same bank, taking turns.",
+    "modeIndividualText": "Seminars and oral assessments: no teams and no scoreboard.",
+    "teamsHelp": "Teams are named after their color. You can change names and colors later.",
+    "questionsPerTeam": "Questions per team",
+    "numberOfQuestions": "Number of questions",
+    "questionsHelpShared": "In shared bank mode, the bank holds this number multiplied by the number of teams.",
+    "questionsHelpIndividual": "Up to {max} questions.",
+    "timePerQuestion": "Time per question",
+    "timeHelp": "The same for every question. It can be changed later.",
+    "createGame": "Create game",
+    "gameFile": "Game file (.json)",
+    "importHelp": "A new game is created with its teams, questions and images; your current games do not change. You can import a game exported from this page or prepare one yourself from the",
+    "template": "sample template",
+    "editGame": "Edit game",
+    "timeHelpEdit": "If a match is in progress, it applies from the next question.",
+    "addTeam": "Add team",
+    "teamsHelpEdit": "Only the last team can be removed. In a by-level game, its question group must be empty."
+  },
+  "questions": {
+    "pageTitle": "Questions",
+    "game": "Game",
+    "modeIndividual": "Individual, no teams",
+    "modeWithTeams": "{mode}, {teams}",
+    "summary": "{mode}, {count} of {capacity} questions",
+    "shuffle": "Shuffle",
+    "newQuestion": "New question",
+    "gameFull": "The game is full",
+    "listTitle": "Questions of {name}",
+    "search": "Search questions and answers",
+    "filterByTeam": "Filter by team",
+    "allTeams": "All teams",
+    "emptyTitle": "This game has no questions yet.",
+    "emptyHelp": "Add them with \"New question\" or import a whole game from the games page.",
+    "number": "No.",
+    "thumbAlt": "Image for question {number}",
+    "noMatches": "No question matches the search.",
+    "addQuestion": "Add question",
+    "editQuestion": "Edit question",
+    "noImage": "No image",
+    "deleteImage": "Delete image"
+  },
+  "users": {
+    "pageTitle": "Users",
+    "subtitle": {
+      "one": "{count} user. Each one has their own games and questions.",
+      "other": "{count} users. Each one has their own games and questions."
+    },
+    "newUser": "New user",
+    "user": "User",
+    "role": "Role",
+    "you": "you",
+    "admin": "Administrator",
+    "regular": "User",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "isAdmin": "Administrator",
+    "addUser": "Add user",
+    "editUser": "Edit user",
+    "keepPassword": "Leave empty to keep the current one"
+  },
+  "errors": {
+    "invalidRequest": "Invalid request.",
+    "tooLarge": "The content is too large.",
+    "server": "Internal server error.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "accessDenied": "Access denied.",
+    "logout": "Could not sign out.",
+    "imageTooLarge": "The image cannot exceed 5 MB.",
+    "imageType": "Only JPG, PNG, GIF or WEBP images are allowed.",
+    "fileTooLarge": "The file cannot exceed 60 MB.",
+    "fileUnreadable": "The file could not be read.",
+    "noQuestions": "The game has no questions.",
+    "teamWithoutQuestions": "{names} has no questions.",
+    "teamsWithoutQuestions": "{names} have no questions.",
+    "gameName": "The game name is required (100 characters at most).",
+    "gameMode": "Choose a valid game mode.",
+    "questionSeconds": "The time per question must be between {min} and {max} seconds.",
+    "individualQuestions": "The number of questions must be between 1 and {max}.",
+    "questionsPerTeam": "Questions per team must be between 1 and {max}.",
+    "teamCount": "The game must have between {min} and {max} teams.",
+    "teamName": "Each team needs a name (50 characters at most).",
+    "teamNameRepeated": "Two teams cannot have the same name.",
+    "teamColor": "Choose a valid color for each team.",
+    "teamColorRepeated": "Each team must have a different color.",
+    "tooManyQuestions": "The game has {count} questions and only {capacity} fit with these settings.",
+    "teamFallback": "team {number}",
+    "removeTeamWithQuestions": {
+      "one": "{name} has 1 question. Move it to another team or delete it before removing the team.",
+      "other": "{name} has {count} questions. Move them to another team or delete them before removing the team."
+    },
+    "teamOverLimit": "{name} has {count} questions and the new limit per team is {limit}.",
+    "questionNotFound": "Question not found.",
+    "invalidAnswer": "Invalid answer.",
+    "alreadyAnswered": "This question has already been answered.",
+    "gameNotFound": "Game not found.",
+    "onlyGame": "You cannot delete your only game.",
+    "chooseFile": "Choose a file to import.",
+    "importFailed": "The game was not imported. Fix these problems in the file:",
+    "cannotPlay": "\"{name}\" cannot be played: {problem}",
+    "bankFull": "The question bank is full.",
+    "groupFull": "The group of {name} is full.",
+    "emptyQuestion": "The question and the answer cannot be empty.",
+    "chooseTeam": "Choose a valid team.",
+    "numberConflict": "The question could not be given a number. Please try again.",
+    "nothingToReorder": "There are no questions to reorder.",
+    "noImage": "The question has no image.",
+    "userRequired": "First name, last name and username are required.",
+    "fieldLength": "Fields cannot exceed 255 characters.",
+    "passwordRequired": "A password is required.",
+    "usernameTaken": "That username is already in use.",
+    "usernameTakenOther": "That username is already used by another user.",
+    "userNotFound": "User not found.",
+    "ownAdmin": "You cannot remove your own administrator role.",
+    "deleteSelf": "You cannot delete your own account."
+  },
+  "success": {
+    "gameCreated": "Game created.",
+    "gameUpdated": "Game updated.",
+    "gameDeleted": "Game deleted.",
+    "imported": "Game \"{name}\" imported with {questions}.",
+    "importedRenamed": "Game imported as \"{name}\" with {questions}, because you already had one called \"{original}\".",
+    "questionAdded": "Question added.",
+    "questionUpdated": "Question updated.",
+    "questionDeleted": "Question deleted.",
+    "reordered": "Questions reordered.",
+    "imageDeleted": "Image deleted.",
+    "userAdded": "User added.",
+    "userUpdated": "User updated.",
+    "userDeleted": "User, games and questions deleted."
+  },
+  "file": {
+    "templateFileName": "game-template",
+    "exportFallback": "game",
+    "invalidJson": "The file is not valid JSON.{where} {hint}",
+    "jsonWhere": " Check line {line}, column {column}.",
+    "jsonHint": "This is usually caused by a missing or extra comma, an unclosed quote or a line break inside a text (write it as \\n).",
+    "imageFormat": "the image must be written as \"data:image/...;base64,...\" (JPG, PNG, GIF or WEBP).",
+    "imageType": "only JPG, PNG, GIF or WEBP images are accepted.",
+    "imageSize": "the image cannot exceed 5 MB.",
+    "imageDamaged": "the image content does not match its type or is damaged.",
+    "imageNotText": "the image must be a text.",
+    "unknownKey": "{where}: the field \"{key}\" does not exist. Valid fields are: {valid}.",
+    "notObject": "The file must contain a JSON object, between braces { }.",
+    "formatValue": "The field \"{field}\" must be \"{value}\".",
+    "version": "This file uses version {version} of the format and the app only reads version {supported}.",
+    "name": "The field \"{field}\" is required (text of up to 100 characters).",
+    "mode": "The field \"{field}\" must be {values}.",
+    "whereGame": "Game",
+    "whereQuestions": "Questions",
+    "whereBank": "Bank",
+    "whereTeam": "Team {number} in the list",
+    "whereQuestion": "{where}, question {number}",
+    "notList": "{where}: \"{field}\" must be a list between brackets [ ].",
+    "braces": "{where}: it must be between braces { }.",
+    "missingText": "{where}: the text of \"{field}\" is missing.",
+    "seconds": "\"{field}\" must be a whole number between {min} and {max} (for example, 90 for a minute and a half).",
+    "individualTeams": "The \"{mode}\" mode has no teams: remove the field \"{field}\".",
+    "individualPerTeam": "The \"{mode}\" mode has no teams: to limit the questions use \"{max}\".",
+    "integerRange": "\"{field}\" must be a whole number between 1 and {max}.",
+    "maxExceeded": "There are {count} questions and \"{field}\" is {max}. Raise it or remove questions.",
+    "tooManyIndividual": "There are too many questions: at most {max} fit.",
+    "maxOnlyIndividual": "\"{field}\" is only used in the \"{mode}\" mode. With teams, use \"{perTeam}\".",
+    "teamsList": "The field \"{field}\" must be a list of {min} to {max} teams, between brackets [ ].",
+    "teamName": "{where}: the name must be a text of up to 50 characters.",
+    "teamColor": "{where}: the color must be one of these: {colors}.",
+    "teamColorUsed": "{where}: the color \"{color}\" is already used by another team.",
+    "teamNameRepeated": "Two teams cannot have the same name.",
+    "sharedTeamQuestions": "{where}: in \"{mode}\" mode the questions go in the game's \"{field}\" list, not inside each team.",
+    "levelsQuestions": "In \"{mode}\" mode the questions go inside each team. For one bank shared by all teams, use \"{modeField}\": \"{shared}\".",
+    "bankOverflow": "The bank has {count} questions and only {capacity} fit ({perTeam} per team). Raise \"{field}\" or remove questions.",
+    "teamOverflow": "One team has {count} questions and \"{field}\" is {perTeam}. Raise it or remove questions.",
+    "tooManyPerTeam": "There are too many questions: at most {max} fit per team.",
+    "template": {
+      "name": "Knowledge contest",
+      "teams": [
+        "First year",
+        "Second year",
+        "Third year"
+      ],
+      "q1": "How many bones does the adult human body have?",
+      "a1": "206",
+      "q2": "Which organ produces insulin?",
+      "a2": "The pancreas.",
+      "q3": "Name the four chambers of the heart.",
+      "a3": "Right atrium\nLeft atrium\nRight ventricle\nLeft ventricle",
+      "q4": "<p>What is <strong>homeostasis</strong>?</p>",
+      "a4": "<p>Keeping the body's internal environment in <em>balance</em>.</p>",
+      "q5": "What is the normal fasting blood glucose level?",
+      "a5": "Between 70 and 100 mg/dL."
+    }
+  },
+  "help": {
+    "pageTitle": "Help",
+    "title": "How Trivia App works",
+    "intro": "Trivia App runs oral quiz competitions on a projector. The teacher prepares the games, shows the board and grades each answer; the app keeps the time, the turns and the score.",
+    "contents": "Contents",
+    "backToTop": "Back to the top",
+    "sections": [
+      {
+        "id": "start",
+        "title": "Getting started",
+        "steps": [
+          "In **Manage games**, create a game or use the one you already have. Choose its mode, its teams and the time per question.",
+          "Open the game's **Questions** and add them, or import a whole game from a file.",
+          "On the board, open the menu and choose the game with **New match**.",
+          "Present the game to the class and press **Start** when everyone is ready."
+        ]
+      },
+      {
+        "id": "modes",
+        "title": "Game modes",
+        "items": [
+          "**By level:** each team has its own questions, shown in its color. Useful when the teams are at different levels, for example first, second and third year. The tiles of the teams that are not playing are dimmed.",
+          "**Shared bank:** all the teams answer from the same bank. The team whose turn it is picks any free tile, which then takes its color.",
+          "**Individual:** for seminars and oral assessments. There are no teams, turns or scoreboard: the app marks which questions have been answered and shows the progress, and the teacher grades on their own."
+        ]
+      },
+      {
+        "id": "match",
+        "title": "Playing a match",
+        "items": [
+          "Each match starts by presenting the game: its name and the board. In shared bank mode a wave of the team colors runs across the board while you explain the rules.",
+          "The turn card shows which team plays. The team picks a tile and the question opens with the timer running.",
+          "The timer ring turns amber and then red in the last seconds, and a sound plays when time is up. Running out of time does not grade the answer: you decide.",
+          "**Show answer** reveals the answer. Mark it **Correct** (one point) or **Wrong**; either way the turn passes to the next team. **Back** returns to the board without grading, and the question stays available.",
+          "In individual mode there is a single **Answered** button.",
+          "A round closes when every team has answered the same number of questions. **Scoreboard**, in the menu, shows the points of each round.",
+          "When the last question is graded, the results show the winner (or a tie), the ranking and each team's right and wrong answers."
+        ],
+        "note": "The match is kept if the page is reloaded. **New match** starts again from zero, with the same game or another one."
+      },
+      {
+        "id": "games",
+        "title": "Preparing games",
+        "items": [
+          "Each user has their own games. A game has a name, a mode, 2 to 4 teams with a name and a color, and a time per question from 15 seconds to 5 minutes.",
+          "The number of questions per team sets the size of the board: up to 30 per team, or up to 60 questions in individual mode.",
+          "**Edit** changes all of this later. If the teams or the mode change, the questions move with them.",
+          "The **…** button of each game exports it to a file or deletes it."
+        ]
+      },
+      {
+        "id": "questions",
+        "title": "Writing questions",
+        "items": [
+          "In **Manage questions**, choose the game at the top of the page. In by-level mode, each question also belongs to a team.",
+          "Questions and answers accept formatted text: bold, italics, lists, links. A question can have an image (JPG, PNG, GIF or WEBP, up to 5 MB).",
+          "The search box and the team filter help to find a question in a long list.",
+          "**Shuffle** changes the order of the questions on the board at random."
+        ]
+      },
+      {
+        "id": "files",
+        "title": "Importing and exporting",
+        "items": [
+          "**Export to a file** saves the whole game, with its teams, questions and images, in a .json file. Use it as a backup or to share the game with another teacher.",
+          "**Import game**, on the games page, loads one of those files. It always creates a new game: your current games do not change.",
+          "You can also write the questions outside the app: download the template from the **Import game** dialog, fill it in with a text editor and import it.",
+          "If the file has mistakes, nothing is imported and the app lists each one and where it is, for example the line and column of a missing comma."
+        ]
+      },
+      {
+        "id": "accounts",
+        "title": "Language and users",
+        "items": [
+          "The interface is available in English, Spanish and Portuguese. It follows the browser's language, and it can be changed at the end of the menu or on the sign-in page.",
+          "Administrators add and edit users in **Manage users**. Each user only sees their own games and questions.",
+          "After 10 failed sign-in attempts, signing in is blocked for a while."
+        ]
+      }
+    ]
+  },
+  "client": {
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "unexpectedResponse": "Unexpected response from the server.",
+    "closeNotice": "Close notice",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "logoutFailed": "Could not sign out.",
+    "tile": "Question {number}",
+    "tileAnswered": "Question {number}, answered",
+    "tileCorrect": "Question {number}, answered by {team}: correct",
+    "tileWrong": "Question {number}, answered by {team}: wrong",
+    "hintLevels": "Each team answers the tiles of its color.",
+    "hintShared": "The tiles belong to everyone: the team whose turn it is answers.",
+    "hintIndividual": "Open the tiles in any order you like.",
+    "start": "Start",
+    "presentation": "Presentation",
+    "progress": "Progress",
+    "doneOfTotal": "{done} of {total}",
+    "questionsAnswered": "questions answered",
+    "progressLabel": "Answered: {done} of {total}",
+    "turn": "Turn",
+    "anyTile": "Choose any tile",
+    "ownTile": "Choose a tile of their color",
+    "startFailed": "Could not start the match.",
+    "answering": "Answering: ",
+    "loadFailed": "Could not load the match data.",
+    "cannotPlay": "Cannot be played: {problem} Choose another game in New match or complete its questions.",
+    "questionNotFound": "Question not found",
+    "questionOf": "Question {number} of {total}",
+    "alreadyAnswered": "This question has already been answered",
+    "questionLoadFailed": "Could not load the question.",
+    "minutes": "minutes",
+    "seconds": "seconds",
+    "saveFailed": "Could not save the answer.",
+    "matchOver": "Match over",
+    "roundOpen": "Round {number} in progress",
+    "round": "Round {number}",
+    "points": {
+      "one": "{count} point",
+      "other": "{count} points"
+    },
+    "pointUnit": {
+      "one": "point",
+      "other": "points"
+    },
+    "liveProgress": {
+      "one": "{done} of {count} question answered",
+      "other": "{done} of {count} questions answered"
+    },
+    "tie": "Tie",
+    "winner": "Winner",
+    "leading": "Leading",
+    "roundHeader": "Round",
+    "inProgress": " · in progress",
+    "pending": "not yet",
+    "total": "Total",
+    "soloDone": {
+      "one": "The question was answered",
+      "other": "All {count} questions were answered"
+    },
+    "wins": "{team} wins",
+    "winnerDetail": "{points} · {hits} of {total} correct",
+    "tieDetail": "{names} · {points} each",
+    "noWinner": "No winner",
+    "noPoints": "No team scored any points",
+    "ordinal": {
+      "one": "{count}st",
+      "two": "{count}nd",
+      "few": "{count}rd",
+      "other": "{count}th"
+    },
+    "hits": {
+      "one": "{count} correct",
+      "other": "{count} correct"
+    },
+    "misses": {
+      "one": "{count} wrong",
+      "other": "{count} wrong"
+    },
+    "recordDetail": "{hits} of {total} correct · {percent}",
+    "noAnswers": "No questions answered",
+    "noTeams": "no teams",
+    "gameOption": "{teams}, {mode}, {questions}",
+    "gameOptionProblem": ". Cannot be played: {problem}",
+    "gamesLoadFailed": "Could not load the games.",
+    "emptyQuestion": "The question and the answer cannot be empty.",
+    "deleteImageTitle": "Delete the image?",
+    "deleteImageMessage": "The question will have no image. The file is deleted from the server.",
+    "deleteImage": "Delete image",
+    "deleteQuestionTitle": "Delete this question?",
+    "deleteQuestionMessage": "\"{text}\". It is deleted with its answer and image and cannot be undone.",
+    "deleteQuestion": "Delete question",
+    "filterAll": {
+      "one": "{count} question",
+      "other": "{count} questions"
+    },
+    "filterSome": "{shown} of {total} questions",
+    "reorderTitle": "Shuffle the questions?",
+    "reorderLevels": "The questions will change order at random on the board. Each one stays with its team. This cannot be undone.",
+    "reorderOther": "The questions will change order at random on the board. This cannot be undone.",
+    "reorder": "Shuffle",
+    "addUserFailed": "An unexpected error occurred while adding the user.",
+    "deleteUserTitle": "Delete this user?",
+    "deleteUserMessage": "{name} will no longer be able to sign in, and their games and questions will be deleted. This cannot be undone.",
+    "theUser": "The user",
+    "deleteUser": "Delete user",
+    "numberOfQuestions": "Number of questions",
+    "questionsPerTeam": "Questions per team",
+    "upTo": "Up to {max} questions.",
+    "sharedHelp": "In shared bank mode, the bank holds this number multiplied by the number of teams.",
+    "teamNameLabel": "Team {number} name",
+    "teamColorLabel": "Team {number} color",
+    "remove": "Remove",
+    "secondsOption": "{count} seconds",
+    "modeToLevels": "The questions will be shared out among the teams in their current order, filling one team after another. Afterwards, check which team each one ended up in.",
+    "modeToIndividual": "All questions will move to a single bank and the game will no longer have teams.",
+    "modeToShared": "All questions will move to a shared bank and will no longer belong to a team.",
+    "modeTitle": "Change the game mode?",
+    "changeMode": "Change mode",
+    "importing": "Importing...",
+    "importGame": "Import game",
+    "deleteGameTitle": "Delete this game?",
+    "deleteGameMessage": "\"{name}\" will be deleted with all its questions and images. This cannot be undone.",
+    "deleteGame": "Delete game",
+    "teamCount": {
+      "one": "{count} team",
+      "other": "{count} teams"
+    },
+    "questionCount": {
+      "one": "{count} question",
+      "other": "{count} questions"
+    },
+    "mode_levels": "by level",
+    "mode_shared": "shared bank",
+    "mode_individual": "individual"
+  }
+}

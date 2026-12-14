@@ -2,32 +2,56 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // ===============================
-// UTILIDADES COMUNES
+// TRANSLATIONS
+// ===============================
+// The page brings the texts in the user's language (window.I18N, from views/partials/header.ejs).
+// t(key, params) works like the server's: {name} placeholders and plural forms chosen with `count`.
+const I18N = window.I18N || { lang: document.documentElement.lang || 'en', strings: {} };
+const LANG = I18N.lang;
+const pluralRules = new Intl.PluralRules(LANG);
+const ordinalRules = new Intl.PluralRules(LANG, { type: 'ordinal' });
+
+function t(key, params = {}) {
+    let value = I18N.strings[key];
+    if (value === undefined) return key;
+    if (value && typeof value === 'object' && typeof params.count === 'number') {
+        const form = (params.ordinal ? ordinalRules : pluralRules).select(params.count);
+        value = value[form] ?? value.other;
+    }
+    return String(value).replace(/\{(\w+)\}/g, (match, name) => (params[name] !== undefined ? String(params[name]) : match));
+}
+
+// "A, B and C" in the user's language
+const joinList = (items) => new Intl.ListFormat(LANG, { style: 'long', type: 'conjunction' }).format(items.map(String));
+const formatPercent = (fraction) => new Intl.NumberFormat(LANG, { style: 'percent', maximumFractionDigits: 0 }).format(fraction);
+
+// ===============================
+// SHARED HELPERS
 // ===============================
 
-// Hace una petición y devuelve la respuesta en JSON.
-// Si la sesión ha expirado, redirige a la página de inicio de sesión.
+// Makes a request and returns the response as JSON.
+// If the session has expired, goes to the sign-in page.
 async function requestJson(url, options) {
     const response = await fetch(url, options);
     const redirectedToLogin = response.redirected && new URL(response.url).pathname === '/login';
 
     if (response.status === 401 || redirectedToLogin) {
         window.location.href = '/login';
-        throw new Error('Tu sesión ha expirado. Inicia sesión de nuevo.');
+        throw new Error(t('sessionExpired'));
     }
 
     try {
         return await response.json();
     } catch {
-        throw new Error('Respuesta inesperada del servidor.');
+        throw new Error(t('unexpectedResponse'));
     }
 }
 
 // ===============================
-// AVISOS FLOTANTES
+// FLOATING NOTICES
 // ===============================
-// Aparecen abajo a la derecha y se van solos (los de error duran más). Se pausan con el ratón
-// encima. La región es aria-live, así que los lectores de pantalla los anuncian.
+// They appear at the bottom right and go away on their own (errors stay longer). They pause while
+// the mouse is over them. The region is aria-live, so screen readers announce them.
 const NOTICE_KEY = 'trivia-notice';
 const toastRegion = document.createElement('div');
 toastRegion.className = 'toast-region';
@@ -46,7 +70,7 @@ function notify(message, type = 'success') {
     toast.setAttribute('role', isSuccess ? 'status' : 'alert');
     toast.innerHTML = `<svg class="toast-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${TOAST_ICONS[isSuccess ? 'success' : 'error']}</svg>`
         + '<p class="toast-text"></p>'
-        + '<button type="button" class="toast-close" aria-label="Cerrar aviso"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>';
+        + `<button type="button" class="toast-close" aria-label="${t('closeNotice')}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>`;
     toast.querySelector('.toast-text').textContent = message;
 
     const dismiss = () => {
@@ -63,8 +87,8 @@ function notify(message, type = 'success') {
     schedule();
 }
 
-// Tras una operación correcta la página se recarga para reflejar los cambios,
-// y el aviso se muestra al cargar de nuevo
+// After a successful operation the page reloads to show the changes,
+// and the notice appears once it has loaded again
 function reloadWithNotice(message) {
     try { sessionStorage.setItem(NOTICE_KEY, message); } catch { /* sin sessionStorage: se recarga sin aviso */ }
     location.reload();
@@ -78,9 +102,9 @@ try {
     }
 } catch { /* sin sessionStorage */ }
 
-// Resultado de una operación. Si fue correcta, recarga la página con el aviso.
-// Si hubo un error dentro de un diálogo, se muestra en su caja, junto al formulario, y el
-// diálogo sigue abierto para no perder lo escrito; fuera de un diálogo, como aviso flotante.
+// Result of an operation. If it succeeded, the page reloads with the notice.
+// An error inside a dialog is shown in its box, next to the form, and the dialog stays
+// open so nothing typed is lost; outside a dialog, as a floating notice.
 function showMessageIn(boxId, textId, message, type = 'success') {
     if (type === 'success') {
         reloadWithNotice(message);
@@ -112,7 +136,7 @@ const showUsersMessage = (message, type) => showMessageIn('usersMessageBox', 'us
 const showReorderMessage = (message, type) => showMessageIn('reorderMessageBox', 'reorderMessageText', message, type);
 
 // ===============================
-// MENÚ DESPLEGABLE
+// DROPDOWN MENU
 // ===============================
 const dropdownToggle = document.querySelector('.dropdown-toggle');
 const dropdownMenu = document.querySelector('.dropdown-menu');
@@ -131,7 +155,7 @@ if (dropdownToggle && dropdownMenu) {
     dropdownToggle.addEventListener('click', (event) => {
         event.stopPropagation();
         setMenuOpen(!menuIsOpen());
-        // Abierto con el teclado (Intro o espacio): el foco pasa a la primera opción
+        // Opened with the keyboard (Enter or Space): focus moves to the first entry
         if (menuIsOpen() && event.detail === 0) {
             const first = [...dropdownMenu.querySelectorAll('a')].find(link => link.getClientRects().length > 0);
             if (first) first.focus();
@@ -144,7 +168,7 @@ if (dropdownToggle && dropdownMenu) {
         }
     });
 
-    // Escape cierra el menú y devuelve el foco al botón
+    // Escape closes the menu and returns focus to the button
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && menuIsOpen()) {
             setMenuOpen(false);
@@ -152,9 +176,10 @@ if (dropdownToggle && dropdownMenu) {
         }
     });
 
-    // Oculta el menú al elegir una opción
+    // Hides the menu when an entry is chosen
     dropdownMenu.addEventListener('click', (event) => {
-        if (event.target.closest('a')) {
+        // Menu actions are links to "#" handled by script.js; the language links do navigate
+        if (event.target.closest('a[href="#"]')) {
             event.preventDefault();
         }
         setMenuOpen(false);
@@ -162,15 +187,15 @@ if (dropdownToggle && dropdownMenu) {
 }
 
 // ===============================
-// DIÁLOGOS
+// DIALOGS
 // ===============================
-// Un botón con data-open-modal="id" abre ese diálogo; la × y los botones data-close-modal
-// (Cancelar) lo cierran, igual que la tecla Escape. Al abrirse, el foco va al primer campo y
-// no sale del diálogo con Tab; al cerrarse vuelve al botón que lo abrió.
+// A button with data-open-modal="id" opens that dialog; the × and the data-close-modal buttons
+// (Cancel) close it, as does the Escape key. When it opens, focus goes to the first field and
+// does not leave the dialog with Tab; when it closes, focus returns to the button that opened it.
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 const openModals = [];
 
-// Los lectores de pantalla anuncian cada diálogo con su título
+// Screen readers announce each dialog with its title
 document.querySelectorAll('.modal-content').forEach((content, index) => {
     if (content.hasAttribute('role')) return;
     content.setAttribute('role', 'dialog');
@@ -192,7 +217,7 @@ function openModal(modal, focusTarget) {
         openModals.push(modal);
     }
     modal.style.display = 'block';
-    // El primer campo visible (el editor de texto enriquecido oculta su textarea)
+    // The first visible field (the rich text editor hides its textarea)
     const target = focusTarget
         || [...modal.querySelectorAll('input[type="text"]:not([disabled]), input[type="file"], select:not([disabled]), textarea, input[type="radio"]:checked:not([disabled])')].find(isVisible)
         || [...modal.querySelectorAll(FOCUSABLE)].find(isVisible);
@@ -206,7 +231,7 @@ function closeModal(modal) {
     if (index === -1) return;
     openModals.splice(index, 1);
 
-    // El foco vuelve a quien abrió el diálogo; si estaba en un menú "…" ya cerrado, al menú
+    // Focus returns to whatever opened the dialog; if that was inside a "…" menu that is now closed, to the menu
     let back = modal.returnFocus;
     const closedMenu = back && back.closest && back.closest('details:not([open])');
     if (closedMenu) back = closedMenu.querySelector('summary');
@@ -228,7 +253,7 @@ document.addEventListener('keydown', (event) => {
     const top = openModals[openModals.length - 1];
     if (!top) return;
 
-    // Escape cierra solo el diálogo de encima (p. ej. la confirmación, no el formulario de debajo)
+    // Escape closes only the top dialog (e.g. the confirmation, not the form below it)
     if (event.key === 'Escape') {
         event.preventDefault();
         if (top.onCancel) top.onCancel();
@@ -236,7 +261,7 @@ document.addEventListener('keydown', (event) => {
         return;
     }
 
-    // Tab no sale del diálogo
+    // Tab does not leave the dialog
     if (event.key === 'Tab') {
         const items = [...top.querySelectorAll(FOCUSABLE)].filter(isVisible);
         if (!items.length) return;
@@ -255,8 +280,8 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-// Confirmación propia en lugar de confirm(): devuelve una promesa con true si se acepta.
-// En las acciones destructivas el botón es rojo y el foco empieza en Cancelar.
+// Our own confirmation instead of confirm(): returns a promise that resolves to true if accepted.
+// For destructive actions the button is red and focus starts on Cancel.
 const confirmModal = document.createElement('div');
 confirmModal.id = 'confirmDialog';
 confirmModal.className = 'modal confirm-modal';
@@ -268,13 +293,13 @@ confirmModal.innerHTML = `
             <p id="confirmMessage"></p>
         </div>
         <div class="modal-actions">
-            <button type="button" id="confirmCancel" class="secondary-button">Cancelar</button>
+            <button type="button" id="confirmCancel" class="secondary-button">${t('cancel')}</button>
             <button type="button" id="confirmAccept"></button>
         </div>
     </div>`;
 document.body.appendChild(confirmModal);
 
-function confirmDialog({ title, message, confirmText = 'Continuar', danger = false }) {
+function confirmDialog({ title, message, confirmText = t('continue'), danger = false }) {
     return new Promise(resolve => {
         const accept = document.getElementById('confirmAccept');
         const cancel = document.getElementById('confirmCancel');
@@ -295,14 +320,14 @@ function confirmDialog({ title, message, confirmText = 'Continuar', danger = fal
         accept.onclick = () => finish(true);
         cancel.onclick = () => finish(false);
         confirmModal.onCancel = () => finish(false);
-        // Pulsar fuera de la caja también cancela
+        // Clicking outside the box also cancels
         confirmModal.onclick = (event) => { if (event.target === confirmModal) finish(false); };
 
         openModal(confirmModal, danger ? cancel : accept);
     });
 }
 
-// Menús "…" de las filas (<details>): se cierran al pulsar fuera o al abrir otro
+// Row "…" menus (<details>): they close when clicking outside or opening another one
 document.addEventListener('click', (event) => {
     document.querySelectorAll('details.row-menu[open]').forEach(menu => {
         if (!menu.contains(event.target)) menu.removeAttribute('open');
@@ -310,7 +335,7 @@ document.addEventListener('click', (event) => {
 });
 
 // ===============================
-// LÓGICA PARA LA PÁGINA PRINCIPAL (index.ejs)
+// MAIN PAGE LOGIC (index.ejs)
 // ===============================
 const mainDiv = document.getElementById('main');
 const questionPage = document.getElementById('questionPage');
@@ -344,7 +369,7 @@ if (mainDiv && questionPage) {
     const resultsView = document.getElementById('resultsView');
     const resultsButton = document.getElementById('resultsButton');
 
-    // Iconos de las casillas respondidas (mismo trazo que los de Correcto e Incorrecto)
+    // Icons of the answered tiles (same stroke as the Correct and Wrong ones)
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const RESULT_PATHS = {
         correct: ['M5 12.5l4.5 4.5L19 7.5'],
@@ -364,29 +389,29 @@ if (mainDiv && questionPage) {
         return svg;
     }
     const DEFAULT_COLOR = '#CCCCCC';
-    // Modo individual (seminarios): un solo color, que no es de ningún equipo
+    // Individual mode (seminars): a single color that belongs to no team
     const INDIVIDUAL_COLOR = '#455A64';
-    // Color del cronómetro cuando no responde ningún equipo (una pregunta ya respondida)
+    // Timer color when no team is answering (an already answered question)
     const NEUTRAL_COLOR = '#1A7D62';
 
-    let teams = [];             // Equipos del juego: [{ name, color }]
-    let currentGameId = null;   // Juego de la partida en curso
-    let gameMode = 'levels';    // 'levels' (por niveles), 'shared' (banco común) o 'individual'
-    let playable = false;       // El juego se puede jugar y quedan preguntas sin responder
-    let turn = null;            // Índice del equipo en turno, o null si ya no quedan preguntas
-    let started = true;         // false mientras se presenta el juego, antes de pulsar Comenzar
-    let questionsList = [];     // Preguntas del tablero
-    let scoresByRound = [];     // Rondas cerradas: [[puntos equipo 1, puntos equipo 2, ...], ...]
-    let openRound = null;       // Ronda abierta: { points: [...], answers: [...] }
-    let currentQuestion = null; // Pregunta abierta
-    let isSaving = false;       // Evita registrar dos veces la misma respuesta
+    let teams = [];             // Teams of the game: [{ name, color }]
+    let currentGameId = null;   // Game of the current match
+    let gameMode = 'levels';    // 'levels' (by level), 'shared' (shared bank) or 'individual'
+    let playable = false;       // The game can be played and some questions are still unanswered
+    let turn = null;            // Index of the team whose turn it is, or null when no questions are left
+    let started = true;         // false while the game is presented, before pressing Start
+    let questionsList = [];     // Questions on the board
+    let scoresByRound = [];     // Closed rounds: [[team 1 points, team 2 points, ...], ...]
+    let openRound = null;       // Open round: { points: [...], answers: [...] }
+    let currentQuestion = null; // Open question
+    let isSaving = false;       // Prevents saving the same answer twice
     let timerInterval;
-    let questionSeconds = 60;   // Tiempo para responder cada pregunta, según el juego
-    let waveTimer = null;       // Ola de colores de la presentación en banco común
-    let waveTeam = 0;           // Equipo cuyo color muestra la ola en este momento
+    let questionSeconds = 60;   // Time to answer each question, set by the game
+    let waveTimer = null;       // Color wave of the shared bank presentation
+    let waveTeam = 0;           // Team whose color the wave is showing right now
 
-    // Ola: cada WAVE_HOLD ms el tablero pasa al color del equipo siguiente, en diagonal desde la
-    // esquina superior izquierda; el recorrido completo dura WAVE_SPREAD ms (más 2 s de fundido, en CSS)
+    // Wave: every WAVE_HOLD ms the board turns to the next team's color, diagonally from the
+    // top left corner; the whole sweep takes WAVE_SPREAD ms (plus a 2 s fade, in CSS)
     const WAVE_HOLD = 5000;
     const WAVE_SPREAD = 2500;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -394,20 +419,20 @@ if (mainDiv && questionPage) {
     const teamColor = (team) => (teams[team] ? teams[team].color : DEFAULT_COLOR);
     const teamName = (team) => (teams[team] ? teams[team].name : '');
     const isShared = () => gameMode === 'shared';
-    // Individual: sin equipos, turnos ni marcador; cada pregunta solo se marca como respondida
+    // Individual: no teams, turns or scoreboard; each question is only marked as answered
     const isIndividual = () => gameMode === 'individual';
     const hasTurn = () => turn !== null;
     const answeredCount = () => questionsList.filter(question => question.answered).length;
     const isFinished = () => questionsList.length > 0 && answeredCount() === questionsList.length;
-    // Presentación: antes de empezar, el tablero se ve con todos sus colores y la tarjeta del turno
-    // muestra el nombre del juego con el botón Comenzar. Solo si el juego se puede jugar.
+    // Presentation: before starting, the board shows all its colors and the turn card shows
+    // the game name with the Start button. Only if the game can be played.
     const isPresenting = () => !started && playable;
-    // En banco común, la presentación es una ola que recorre los colores de los equipos.
-    // Sin animaciones (preferencia del sistema), las casillas alternan los colores, fijas.
+    // In the shared bank, the presentation is a wave that goes through the team colors.
+    // Without animations (system preference), the tiles alternate the colors and stay still.
     const usesWave = () => isShared() && isPresenting() && !reducedMotion.matches;
 
-    // Texto oscuro o blanco sobre un color, el que tenga más contraste (WCAG):
-    // oscuro sobre amarillo, rojo y azul; blanco sobre morado y pizarra (colores en lib/game.js)
+    // Dark or white text on a color, whichever has more contrast (WCAG):
+    // dark on yellow, red and blue; white on purple and slate (colors in lib/game.js)
     const INK_ON_COLOR = '#102028';
     function textColorFor(hex) {
         const luminance = (color) => {
@@ -423,11 +448,11 @@ if (mainDiv && questionPage) {
         return onDark >= onWhite ? INK_ON_COLOR : '#FFFFFF';
     }
 
-    // Mezcla un color con blanco: amount es la parte del color (0 = blanco, 1 = el color)
+    // Mixes a color with white: amount is the share of the color (0 = white, 1 = the color)
     const OFF_TURN_TINT = 0.3;
     const OFF_TURN_INK = '#3E4C55';
     const OFF_TURN_RING_TINT = 0.5;
-    // Pregunta recién calificada: no se atenúa hasta que termina su animación
+    // Question just graded: it is not dimmed until its animation ends
     let settlingQuestion = null;
     const SETTLE_MS = 1100;
     function tint(hex, amount) {
@@ -435,11 +460,11 @@ if (mainDiv && questionPage) {
         return '#' + channels.map(c => Math.round(255 - (255 - c) * amount).toString(16).padStart(2, '0')).join('');
     }
 
-    // Color y contenido de una casilla.
-    // Libre: llena, con su número, del color de su equipo (por niveles) o del equipo en turno (banco común).
-    // Por niveles, las libres de los equipos que no tienen el turno se ven atenuadas (pero se pueden abrir).
-    // Respondida: vacía (fondo blanco), con un aro del color del equipo que la respondió
-    // y un icono grande de acierto o fallo en lugar del número.
+    // Color and content of a tile.
+    // Free: filled, with its number, in its team's color (by level) or the color of the team whose turn it is (shared bank).
+    // By level, the free tiles of the teams without the turn look dimmed (but they can be opened).
+    // Answered: empty (white background), with a ring in the color of the team that answered it
+    // and a large correct or wrong icon instead of the number.
     function paintButton(question) {
         const button = question.button;
         const number = String(question.boardNumber);
@@ -448,8 +473,8 @@ if (mainDiv && questionPage) {
         button.classList.toggle('correct', question.answered && question.correct);
         button.classList.toggle('wrong', question.answered && !question.correct);
         button.classList.remove('just-answered');
-        // Por niveles se atenúa todo lo que no es del equipo en turno: sus casillas libres y también las
-        // respondidas. La recién calificada espera a que termine su animación (settlingQuestion).
+        // By level, everything that is not the current team's is dimmed: its free tiles and also the
+        // answered ones. The one just graded waits for its animation to end (settlingQuestion).
         const offTurn = !isShared() && !isIndividual() && hasTurn() && !isPresenting()
             && question.team !== turn && question !== settlingQuestion;
         button.classList.toggle('off-turn', offTurn);
@@ -458,28 +483,28 @@ if (mainDiv && questionPage) {
         button.style.color = '';
 
         if (isIndividual()) {
-            // Libre: color pizarra con el número en blanco. Respondida: en contorno, con el número
-            // en gris claro y sin acierto ni fallo (el profesor califica por su cuenta)
+            // Free: slate with the number in white. Answered: outlined, with the number
+            // in light gray and no correct or wrong mark (the teacher grades on their own)
             button.style.setProperty('--team', INDIVIDUAL_COLOR);
             button.style.backgroundColor = question.answered ? '' : INDIVIDUAL_COLOR;
             if (!question.answered) button.style.color = '#FFFFFF';
             button.replaceChildren(number);
             button.removeAttribute('title');
-            button.setAttribute('aria-label', question.answered ? `Pregunta ${number}, respondida` : `Pregunta ${number}`);
+            button.setAttribute('aria-label', question.answered ? t('tileAnswered', { number }) : t('tile', { number }));
             return;
         }
 
         if (!question.answered) {
             button.style.removeProperty('--team');
-            // En banco común, durante la presentación: el color de la ola o, sin animaciones,
-            // los colores de los equipos alternados
+            // In the shared bank, during the presentation: the wave color or, without animations,
+            // the team colors alternating
             const colorTeam = !isShared() ? question.team
                 : usesWave() ? waveTeam
                     : isPresenting() ? (question.boardNumber - 1) % teams.length
                         : turn;
             const color = teamColor(colorTeam);
             if (button.classList.contains('off-turn')) {
-                // Atenuada: un tono claro del color y el número en gris oscuro, que se sigue leyendo desde lejos
+                // Dimmed: a light tone of the color and the number in dark gray, still readable from afar
                 button.style.backgroundColor = tint(color, OFF_TURN_TINT);
                 button.style.color = OFF_TURN_INK;
             } else {
@@ -488,27 +513,27 @@ if (mainDiv && questionPage) {
             }
             button.replaceChildren(number);
             button.removeAttribute('title');
-            button.setAttribute('aria-label', `Pregunta ${number}`);
+            button.setAttribute('aria-label', t('tile', { number }));
         } else {
             button.style.backgroundColor = '';
-            // Atenuada: el aro en un tono claro del color del equipo (el icono se suaviza en CSS)
+            // Dimmed: the ring in a light tone of the team color (the icon is softened in CSS)
             const ring = teamColor(question.answeredBy);
             button.style.setProperty('--team', offTurn ? tint(ring, OFF_TURN_RING_TINT) : ring);
             button.replaceChildren(resultIcon(question.correct));
-            button.title = `Pregunta ${number}`;
-            button.setAttribute('aria-label', `Pregunta ${number}, respondida por ${teamName(question.answeredBy)}: ${question.correct ? 'correcta' : 'incorrecta'}`);
+            button.title = t('tile', { number });
+            button.setAttribute('aria-label', t(question.correct ? 'tileCorrect' : 'tileWrong', { number, team: teamName(question.answeredBy) }));
         }
     }
 
-    // ----- Tamaño del tablero -----
-    // En pantallas anchas (proyector) el tablero ocupa todo el alto disponible: se elige el número
-    // de columnas con el que las casillas salen más grandes, prefiriendo filas completas.
-    // En pantallas estrechas las casillas tienen un tamaño fijo y el tablero crece hacia abajo.
+    // ----- Board size -----
+    // On wide screens (projector) the board fills all the available height: the number of columns
+    // that gives the largest tiles is chosen, preferring complete rows.
+    // On narrow screens the tiles have a fixed size and the board grows downwards.
     const wideScreen = window.matchMedia('(min-width: 900px)');
     const TILE_MAX = 132;
     const TILE_MIN = 44;
     const TILE_SMALL = 64;
-    const GAP_RATIO = 0.18; // separación entre casillas, en proporción a su tamaño
+    const GAP_RATIO = 0.18; // gap between tiles, relative to their size
 
     function fitBoard() {
         const count = questionsList.length;
@@ -517,8 +542,8 @@ if (mainDiv && questionPage) {
         const width = boardCard.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
         if (width <= 0) return;
 
-        // Columnas "limpias": por niveles, cada equipo empieza en una fila nueva (12, 12 y 12 en 6
-        // columnas son dos filas por equipo); en los demás modos, la última fila queda completa
+        // "Clean" columns: by level, each team starts on a new row (12, 12 and 12 in 6
+        // columns are two rows per team); in the other modes, the last row is complete
         const blocks = [];
         questionsList.forEach((question, index) => {
             if (index > 0 && question.team === questionsList[index - 1].team) blocks[blocks.length - 1]++;
@@ -537,8 +562,8 @@ if (mainDiv && questionPage) {
                 const rows = Math.ceil(count / c);
                 const fit = Math.min(width / (c + (c - 1) * GAP_RATIO), height / (rows + (rows - 1) * GAP_RATIO));
                 const capped = Math.min(fit, TILE_MAX);
-                // Una fila partida (por un equipo o por ser la última) se ve desordenada:
-                // solo se elige si gana bastante tamaño
+                // A split row (by a team or because it is the last one) looks untidy:
+                // it is only chosen if it gains a lot of size
                 const score = capped * (isClean(c) ? 1 : byTeam ? 0.85 : 0.92);
                 if (score > best.score + 0.5) best = { cols: c, score, size: capped };
             }
@@ -547,7 +572,7 @@ if (mainDiv && questionPage) {
         } else {
             size = Math.min(TILE_SMALL, Math.floor(width / (1 + GAP_RATIO)));
             const maxCols = Math.max(1, Math.min(count, Math.floor((width + size * GAP_RATIO) / (size * (1 + GAP_RATIO)))));
-            // Por niveles, menos columnas si así cada equipo empieza en fila nueva (con 3 como mínimo)
+            // By level, fewer columns if that way each team starts on a new row (at least 3)
             cols = maxCols;
             if (byTeam) {
                 for (let c = maxCols; c >= Math.min(3, maxCols); c--) {
@@ -565,9 +590,9 @@ if (mainDiv && questionPage) {
         window.addEventListener('resize', fitBoard);
     }
 
-    // ----- Tarjeta del turno (al lado del tablero) -----
-    // Presentación: el nombre del juego y el botón Comenzar. Por niveles y banco común: el equipo
-    // en turno, en su color. Individual: el avance. Se oculta cuando ya no quedan preguntas.
+    // ----- Turn card (beside the board) -----
+    // Presentation: the game name and the Start button. By level and shared bank: the team
+    // whose turn it is, in its color. Individual: the progress. Hidden when no questions are left.
     function turnCard(label, name, hint) {
         const parts = [];
         const labelEl = document.createElement('span');
@@ -587,9 +612,9 @@ if (mainDiv && questionPage) {
     }
 
     const PRESENTATION_HINTS = {
-        levels: 'Cada equipo responde las casillas de su color.',
-        shared: 'Las casillas son de todos: responde el equipo en turno.',
-        individual: 'Abre las casillas en el orden que quieras.',
+        levels: t('hintLevels'),
+        shared: t('hintShared'),
+        individual: t('hintIndividual'),
     };
 
     function showTurn() {
@@ -600,13 +625,13 @@ if (mainDiv && questionPage) {
             start.type = 'button';
             start.id = 'startGameButton';
             start.className = 'start-button';
-            start.textContent = 'Comenzar';
+            start.textContent = t('start');
             start.addEventListener('click', startGame);
-            turnBar.replaceChildren(...turnCard('Presentación', gameTitle.textContent, PRESENTATION_HINTS[gameMode]), start);
+            turnBar.replaceChildren(...turnCard(t('presentation'), gameTitle.textContent, PRESENTATION_HINTS[gameMode]), start);
             turnBar.style.backgroundColor = '';
             turnBar.style.color = '';
         } else if (isIndividual()) {
-            // Avance del seminario
+            // Seminar progress
             const done = answeredCount();
             const total = questionsList.length;
             const bar = document.createElement('span');
@@ -614,13 +639,13 @@ if (mainDiv && questionPage) {
             const fill = document.createElement('span');
             fill.style.width = `${total ? Math.round(done / total * 100) : 0}%`;
             bar.append(fill);
-            turnBar.replaceChildren(...turnCard('Avance', `${done} de ${total}`, 'preguntas respondidas'), bar);
-            turnBar.setAttribute('aria-label', `Respondidas: ${done} de ${total}`);
+            turnBar.replaceChildren(...turnCard(t('progress'), t('doneOfTotal', { done, total }), t('questionsAnswered')), bar);
+            turnBar.setAttribute('aria-label', t('progressLabel', { done, total }));
             turnBar.style.backgroundColor = INDIVIDUAL_COLOR;
             turnBar.style.color = '#FFFFFF';
         } else if (hasTurn()) {
             const color = teamColor(turn);
-            turnBar.replaceChildren(...turnCard('Turno', teamName(turn), isShared() ? 'Elige cualquier casilla' : 'Elige una casilla de su color'));
+            turnBar.replaceChildren(...turnCard(t('turn'), teamName(turn), isShared() ? t('anyTile') : t('ownTile')));
             turnBar.style.backgroundColor = color;
             turnBar.style.color = textColorFor(color);
         }
@@ -628,20 +653,20 @@ if (mainDiv && questionPage) {
         showBoardSide();
     }
 
-    // Lo que acompaña al tablero: la tarjeta del turno y el marcador en vivo
+    // What goes with the board: the turn card and the live scoreboard
     function showBoardSide() {
-        // En el modo individual la tarjeta muestra el avance hasta el final; con equipos, el turno
+        // In individual mode the card shows the progress until the end; with teams, the turn
         const showCard = isPresenting() || (isIndividual() ? !gameProblem.textContent && questionsList.length > 0 : hasTurn());
         turnBar.style.display = showCard ? '' : 'none';
-        // El marcador no existe en el modo individual
+        // There is no scoreboard in individual mode
         liveScore.style.display = !isIndividual() && !gameProblem.textContent && teams.length > 0 ? '' : 'none';
         if (scoreMenuItem) scoreMenuItem.style.display = isIndividual() ? 'none' : '';
-        // Partida terminada: se puede volver a los resultados desde el tablero
+        // Match over: the results can be reopened from the board
         resultsButton.style.display = hasResults() ? '' : 'none';
     }
 
-    // Ola de la presentación en banco común. Cada casilla espera según su distancia a la esquina
-    // superior izquierda, así el color nuevo recorre el tablero en diagonal.
+    // Wave of the shared bank presentation. Each tile waits according to its distance to the
+    // top left corner, so the new color sweeps the board diagonally.
     function waveStep() {
         if (!usesWave()) {
             stopWave();
@@ -674,30 +699,30 @@ if (mainDiv && questionPage) {
         questionsList.forEach(question => question.button.style.removeProperty('--wave-delay'));
     }
 
-    // Comenzar la partida: termina la presentación y aparece el turno
+    // Start the match: the presentation ends and the turn appears
     async function startGame() {
         if (started) return;
         try {
             const result = await requestJson('/start-game', { method: 'POST' });
-            if (!result.success) throw new Error(result.message || 'No se pudo comenzar la partida.');
+            if (!result.success) throw new Error(result.message || t('startFailed'));
             started = true;
             stopWave();
             questionsList.forEach(question => paintButton(question));
             showTurn();
         } catch (error) {
-            console.error('Error al comenzar la partida:', error);
-            notify(error.message || 'No se pudo comenzar la partida.', 'error');
+            console.error('Could not start the match:', error);
+            notify(error.message || t('startFailed'), 'error');
         }
     }
 
-    // Equipo que responde una pregunta: en banco común, el equipo en turno; por niveles, el dueño
-    // de la pregunta. null en una pregunta ya respondida o sin equipo.
+    // Team that answers a question: in the shared bank, the team whose turn it is; by level, the owner
+    // of the question. null for an answered question or one without a team.
     function answeringTeamOf(question) {
         const team = isShared() ? turn : question.team;
         return question.answered || team === null || !teams[team] ? null : team;
     }
 
-    // Etiqueta "Responde: Equipo N" en la página de la pregunta, en el color del equipo
+    // "Answering: Team N" label on the question page, in the team's color
     function showAnsweringTeam(question) {
         const team = answeringTeamOf(question);
         if (team === null) {
@@ -708,7 +733,7 @@ if (mainDiv && questionPage) {
         const name = document.createElement('span');
         name.className = 'turn-name';
         name.textContent = teamName(team);
-        turnInfo.replaceChildren('Responde: ', name);
+        turnInfo.replaceChildren(t('answering'), name);
         turnInfo.style.backgroundColor = color;
         turnInfo.style.color = textColorFor(color);
         turnInfo.style.display = '';
@@ -724,7 +749,7 @@ if (mainDiv && questionPage) {
         try {
             const data = await requestJson('/questions');
             if (!data || !data.game || !Array.isArray(data.questions) || !data.scoreboard) {
-                throw new Error('No se pudieron cargar los datos de la partida.');
+                throw new Error(t('loadFailed'));
             }
 
             const questions = data.questions;
@@ -733,15 +758,15 @@ if (mainDiv && questionPage) {
             gameMode = data.game.mode;
             document.body.dataset.mode = gameMode;
             playable = !data.problem && questions.some(question => !question.answered);
-            // Individual: un solo botón, Respondida, en lugar de Correcto e Incorrecto
+            // Individual: a single Answered button instead of Correct and Wrong
             correctAnswerBtn.style.display = wrongAnswerBtn.style.display = isIndividual() ? 'none' : '';
             doneAnswerBtn.style.display = isIndividual() ? '' : 'none';
             questionSeconds = Number.isInteger(data.game.questionSeconds) ? data.game.questionSeconds : 60;
             started = data.started !== false;
-            // Si el juego no se puede jugar, no se muestra el turno
+            // If the game cannot be played, the turn is not shown
             turn = Number.isInteger(data.turn) && !data.problem ? data.turn : null;
             gameTitle.textContent = data.game.name;
-            gameProblem.textContent = data.problem ? `No se puede jugar: ${data.problem} Elige otro juego en Nueva partida o completa sus preguntas.` : '';
+            gameProblem.textContent = data.problem ? t('cannotPlay', { problem: data.problem }) : '';
             gameProblem.style.display = data.problem ? '' : 'none';
             questionsList = questions;
             setScoreboard(data.scoreboard);
@@ -752,7 +777,7 @@ if (mainDiv && questionPage) {
                 button.className = 'button';
                 button.addEventListener('click', () => showQuestion(question));
 
-                // Número consecutivo en el tablero, aunque los números reales no lo sean
+                // Consecutive number on the board, even if the stored numbers are not
                 question.boardNumber = index + 1;
                 question.button = button;
                 paintButton(question);
@@ -763,7 +788,7 @@ if (mainDiv && questionPage) {
             startWave();
             if (hasResults()) showResults(false);
 
-            // Si la partida empezó sola y el usuario tiene varios juegos, se le pregunta cuál jugar
+            // If the match started on its own and the user has several games, ask which one to play
             if (!data.chosen) {
                 const games = await requestJson('/my-games');
                 if (Array.isArray(games) && games.length > 1) {
@@ -771,17 +796,17 @@ if (mainDiv && questionPage) {
                 }
             }
         } catch (error) {
-            console.error('Error cargando preguntas:', error);
+            console.error('Could not load the board:', error);
         }
     }
 
     async function showQuestion(question) {
-        // Abrir una pregunta durante la presentación comienza la partida
+        // Opening a question during the presentation starts the match
         if (!started) await startGame();
         try {
             const data = await requestJson(`/questions/${question.id}`);
             if (!data || data.id !== question.id) {
-                throw new Error('Pregunta no encontrada');
+                throw new Error(t('questionNotFound'));
             }
 
             currentQuestion = question;
@@ -790,15 +815,15 @@ if (mainDiv && questionPage) {
             questionImage.style.display = data.image ? 'block' : 'none';
             questionPage.classList.toggle('has-image', Boolean(data.image));
             questionPage.classList.remove('answer-shown');
-            questionNumber.textContent = `Pregunta ${question.boardNumber} de ${questionsList.length}`;
+            questionNumber.textContent = t('questionOf', { number: question.boardNumber, total: questionsList.length });
             answerContent.innerHTML = data.answer;
             answerText.style.display = 'none';
             showAnswerButton.disabled = false;
             showAnswerButton.style.display = '';
 
-            // Una pregunta ya respondida se puede ver, pero no volver a calificar
+            // An answered question can be viewed, but not graded again
             setGradingEnabled(!question.answered);
-            correctAnswerBtn.title = wrongAnswerBtn.title = doneAnswerBtn.title = question.answered ? 'Esta pregunta ya fue respondida' : '';
+            correctAnswerBtn.title = wrongAnswerBtn.title = doneAnswerBtn.title = question.answered ? t('alreadyAnswered') : '';
 
             questionPage.style.display = 'block';
             mainDiv.style.display = 'none';
@@ -806,20 +831,20 @@ if (mainDiv && questionPage) {
             resultsView.style.display = 'none';
             turnBar.style.display = 'none';
             showAnsweringTeam(question);
-            // El anillo del cronómetro va en el color del equipo que responde
+            // The timer ring takes the color of the answering team
             const team = answeringTeamOf(question);
             timerElement.style.setProperty('--ring', isIndividual() ? INDIVIDUAL_COLOR : team === null ? NEUTRAL_COLOR : teamColor(team));
             window.scrollTo(0, 0);
             startTimer();
         } catch (error) {
-            console.error('Error al cargar la pregunta:', error);
-            notify('No se pudo cargar la pregunta.', 'error');
+            console.error('Could not load the question:', error);
+            notify(t('questionLoadFailed'), 'error');
         }
     }
 
-    // Cronómetro de la pregunta: un anillo que se vacía. Hasta 1 minuto se cuentan los segundos;
-    // con más tiempo, minutos y segundos ("1:30"), que se leen mejor desde lejos.
-    // El anillo pasa a ámbar en los últimos 15 s y a rojo en los últimos 5.
+    // Question timer: a ring that empties. Up to 1 minute it counts seconds;
+    // with more time, minutes and seconds ("1:30"), easier to read from afar.
+    // The ring turns amber in the last 15 s and red in the last 5.
     const RING_LENGTH = 2 * Math.PI * 52;
     function startTimer() {
         clearInterval(timerInterval);
@@ -833,9 +858,9 @@ if (mainDiv && questionPage) {
             timerElement.classList.toggle('is-warning', timeLeft <= 15 && timeLeft > 5);
             timerElement.classList.toggle('is-danger', timeLeft <= 5);
         };
-        timeUnitElement.textContent = inMinutes ? 'minutos' : 'segundos';
+        timeUnitElement.textContent = inMinutes ? t('minutes') : t('seconds');
         timerProgress.style.strokeDasharray = RING_LENGTH.toFixed(1);
-        // El anillo vuelve a estar lleno al instante, sin animar la vuelta atrás
+        // The ring is full again at once, without animating back
         timerElement.classList.add('is-resetting');
         timerElement.classList.remove('is-over');
         showTime();
@@ -845,7 +870,7 @@ if (mainDiv && questionPage) {
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
                 timerElement.classList.add('is-over');
-                // El navegador puede bloquear el sonido; no es un error de la aplicación
+                // The browser may block the sound; that is not an application error
                 timeUpSound.play().catch(() => {});
             } else {
                 timeLeft--;
@@ -854,8 +879,8 @@ if (mainDiv && questionPage) {
         }, 1000);
     }
 
-    // Registra la respuesta en el servidor, que lleva el marcador y cierra las rondas.
-    // En el modo individual solo marca la pregunta como respondida (`correct` es null).
+    // Records the answer on the server, which keeps the score and closes the rounds.
+    // In individual mode it only marks the question as answered (`correct` is null).
     async function recordAnswer(correct) {
         if (!currentQuestion || currentQuestion.answered || isSaving) {
             return;
@@ -870,13 +895,13 @@ if (mainDiv && questionPage) {
                 body: JSON.stringify(isIndividual() ? { questionId: currentQuestion.id } : { questionId: currentQuestion.id, correct })
             });
             if (!result.success || !result.scoreboard) {
-                throw new Error(result.message || 'No se pudo guardar la respuesta.');
+                throw new Error(result.message || t('saveFailed'));
             }
 
             currentQuestion.answered = true;
             currentQuestion.answeredBy = result.team;
             currentQuestion.correct = correct;
-            // Pasa el turno: cambian la tarjeta y, según el modo, el color o el atenuado de las casillas
+            // Passes the turn: the card changes and, depending on the mode, the tile colors or dimming
             turn = Number.isInteger(result.turn) ? result.turn : null;
             playable = questionsList.some(question => !question.answered);
             const answered = currentQuestion;
@@ -885,33 +910,33 @@ if (mainDiv && questionPage) {
             setScoreboard(result.scoreboard);
             showTurn();
             goBack();
-            // Con el tablero ya visible, el icono se dibuja y la casilla da un pequeño rebote;
-            // después, si su equipo ya no tiene el turno, se atenúa con un fundido
+            // With the board visible again, the icon is drawn and the tile bounces slightly;
+            // afterwards, if its team no longer has the turn, it fades to dimmed
             answered.button.classList.add('just-answered');
             setTimeout(() => {
                 if (settlingQuestion !== answered) return;
                 settlingQuestion = null;
                 paintButton(answered);
             }, SETTLE_MS);
-            // Era la última: cuando se ha visto su resultado, el tablero da paso a los resultados
-            // (si el usuario sigue en el tablero)
+            // It was the last one: once its result has been seen, the board gives way to the results
+            // (if the user is still on the board)
             if (hasResults()) {
                 setTimeout(() => {
                     if (hasResults() && boardView.style.display !== 'none') showResults(true);
                 }, RESULTS_DELAY);
             }
         } catch (error) {
-            console.error('Error al guardar la respuesta:', error);
-            notify(error.message || 'No se pudo guardar la respuesta.', 'error');
+            console.error('Could not save the answer:', error);
+            notify(error.message || t('saveFailed'), 'error');
             setGradingEnabled(!currentQuestion.answered);
         } finally {
             isSaving = false;
         }
     }
 
-    // ----- Marcador -----
-    // Cuenta las rondas cerradas y la ronda abierta: los puntos cambian en cuanto se califica.
-    // En la ronda abierta, un equipo que todavía no ha respondido aparece "por responder".
+    // ----- Scoreboard -----
+    // Counts the closed rounds and the open one: points change as soon as an answer is graded.
+    // In the open round, a team that has not answered yet shows "not yet".
     function setScoreboard(scoreboard) {
         scoresByRound = Array.isArray(scoreboard.rounds) ? scoreboard.rounds : [];
         const current = scoreboard.current;
@@ -934,14 +959,15 @@ if (mainDiv && questionPage) {
         return total;
     }
 
-    // "Ronda 2", "Ronda 2 en curso" o "Partida terminada"
+    // "Round 2", "Round 2 in progress" or "Match over"
     function roundLabel() {
-        if (isFinished()) return 'Partida terminada';
+        if (isFinished()) return t('matchOver');
         const number = scoresByRound.length + 1;
-        return roundIsOpen() ? `Ronda ${number} en curso` : `Ronda ${number}`;
+        return roundIsOpen() ? t('roundOpen', { number }) : t('round', { number });
     }
 
-    const pointsText = (points) => `${points} ${points === 1 ? 'punto' : 'puntos'}`;
+    const pointsText = (points) => t('points', { count: points });
+    const ordinal = (place) => t('ordinal', { count: place, ordinal: true });
 
     function teamDot(team) {
         const dot = document.createElement('span');
@@ -958,10 +984,10 @@ if (mainDiv && questionPage) {
         document.getElementById('liveRound').textContent = label;
         document.getElementById('scoreRound').textContent = label;
         document.getElementById('liveProgress').textContent =
-            `${answeredCount()} de ${questionsList.length} ${questionsList.length === 1 ? 'pregunta respondida' : 'preguntas respondidas'}`;
+            t('liveProgress', { done: answeredCount(), count: questionsList.length });
 
-        // Marcador en vivo, al lado del tablero: durante la partida, los equipos siempre en el mismo
-        // orden (no saltan de sitio en cada acierto); al terminar, de más a menos puntos
+        // Live scoreboard beside the board: during the match the teams always keep the same
+        // order (they do not jump around on every point); at the end, from most to fewest points
         const liveOrder = teams.map((team, index) => index);
         if (isFinished()) liveOrder.sort((a, b) => total[b] - total[a] || a - b);
         document.getElementById('liveScoreList').replaceChildren(...liveOrder.map(index => {
@@ -989,7 +1015,7 @@ if (mainDiv && questionPage) {
         updateScoreTable(total);
     }
 
-    // Tarjetas de la vista Marcador, de más a menos puntos. Los empatados comparten el puesto.
+    // Cards of the Scoreboard view, from most to fewest points. Tied teams share the place.
     function updateScoreCards(total) {
         const order = teams.map((team, index) => index).sort((a, b) => total[b] - total[a] || a - b);
         const best = total.length ? Math.max(...total) : 0;
@@ -1004,13 +1030,13 @@ if (mainDiv && questionPage) {
             top.className = 'score-card-top';
             const placeEl = document.createElement('span');
             placeEl.className = 'score-place';
-            // Sin puntos todavía no hay puestos que mostrar
-            placeEl.textContent = best > 0 ? `${place}.º` : '';
+            // Without points there are no places to show yet
+            placeEl.textContent = best > 0 ? ordinal(place) : '';
             top.append(placeEl);
             if (best > 0 && total[index] === best) {
                 const badge = document.createElement('span');
                 badge.className = 'round-badge';
-                badge.textContent = leaders > 1 ? 'Empate' : isFinished() ? 'Ganador' : 'Va ganando';
+                badge.textContent = leaders > 1 ? t('tie') : isFinished() ? t('winner') : t('leading');
                 top.append(badge);
             }
 
@@ -1025,7 +1051,7 @@ if (mainDiv && questionPage) {
             const number = document.createElement('span');
             number.textContent = total[index];
             const unit = document.createElement('span');
-            unit.textContent = total[index] === 1 ? 'punto' : 'puntos';
+            unit.textContent = t('pointUnit', { count: total[index] });
             points.append(number, unit);
 
             card.append(top, name, points);
@@ -1033,15 +1059,15 @@ if (mainDiv && questionPage) {
         }));
     }
 
-    // Tabla por rondas: una columna por equipo, una fila por ronda (la abierta, marcada "en curso")
-    // y el total al pie
+    // Table by rounds: one column per team, one row per round (the open one marked "in progress")
+    // and the total at the bottom
     function updateScoreTable(total) {
         const table = document.querySelector('#scoreTable table');
         const headRow = table.querySelector('thead tr');
 
         const cell = (tag, content, className) => {
             const element = document.createElement(tag);
-            // textContent: los nombres de equipo nunca se interpretan como HTML
+            // textContent: team names are never interpreted as HTML
             if (content instanceof Node) element.append(content); else element.textContent = content;
             if (className) element.className = className;
             return element;
@@ -1053,7 +1079,7 @@ if (mainDiv && questionPage) {
             return th;
         };
 
-        const corner = cell('th', 'Ronda');
+        const corner = cell('th', t('roundHeader'));
         corner.scope = 'col';
         headRow.replaceChildren(corner, ...teams.map((team, index) => {
             const label = document.createElement('span');
@@ -1068,7 +1094,7 @@ if (mainDiv && questionPage) {
 
         const rows = scoresByRound.map((round, index) => {
             const tr = document.createElement('tr');
-            tr.append(rowHeader(`Ronda ${index + 1}`), ...teams.map((team, t) => cell('td', Number(round[t]) || 0)));
+            tr.append(rowHeader(t('round', { number: index + 1 })), ...teams.map((team, column) => cell('td', Number(round[column]) || 0)));
             return tr;
         });
         if (roundIsOpen()) {
@@ -1076,19 +1102,19 @@ if (mainDiv && questionPage) {
             tr.className = 'open-round';
             const note = document.createElement('span');
             note.className = 'round-note';
-            note.textContent = ' · en curso';
+            note.textContent = t('inProgress');
             tr.append(
-                rowHeader(`Ronda ${scoresByRound.length + 1}`, note),
-                ...teams.map((team, t) => (Number(openRound.answers[t]) > 0
-                    ? cell('td', Number(openRound.points[t]) || 0)
-                    : cell('td', 'por responder', 'pending')))
+                rowHeader(t('round', { number: scoresByRound.length + 1 }), note),
+                ...teams.map((team, column) => (Number(openRound.answers[column]) > 0
+                    ? cell('td', Number(openRound.points[column]) || 0)
+                    : cell('td', t('pending'), 'pending')))
             );
             rows.push(tr);
         }
         table.querySelector('tbody').replaceChildren(...rows);
 
         const totalRow = document.createElement('tr');
-        totalRow.append(rowHeader('Total'), ...total.map(points => cell('td', points)));
+        totalRow.append(rowHeader(t('total')), ...total.map(points => cell('td', points)));
         table.querySelector('tfoot').replaceChildren(totalRow);
     }
 
@@ -1110,11 +1136,11 @@ if (mainDiv && questionPage) {
         questionPage.classList.add('answer-shown');
         showAnswerButton.disabled = true;
         showAnswerButton.style.display = 'none';
-        // El botón desaparece: el foco pasa a la respuesta, que los lectores de pantalla leen
+        // The button disappears: focus moves to the answer, which screen readers read
         answerText.focus();
     }
 
-    // Vuelve al tablero sin marcar la pregunta como respondida
+    // Back to the board without marking the question as answered
     function goBack() {
         const lastButton = currentQuestion && currentQuestion.button;
         currentQuestion = null;
@@ -1132,11 +1158,11 @@ if (mainDiv && questionPage) {
         }
     }
 
-    // ----- Resultados -----
-    // Al terminar la partida, el tablero (todas las casillas respondidas) da paso a una pantalla
-    // que dice quién ganó: el ganador en grande y la clasificación, con los aciertos y fallos de
-    // cada equipo en una tira. En el modo individual, solo que se respondieron todas las preguntas.
-    const RESULTS_DELAY = 1500; // tras calificar la última, el tiempo para ver su casilla
+    // ----- Results -----
+    // When the match ends, the board (all tiles answered) gives way to a screen
+    // that says who won: the winner in large type and the ranking, with each team's correct
+    // and wrong answers in a strip. In individual mode, only that all questions were answered.
+    const RESULTS_DELAY = 1500; // after grading the last one, time to see its tile
     const hasResults = () => isFinished() && !gameProblem.textContent;
     const TROPHY_PATHS = ['M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z', 'M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3'];
 
@@ -1163,8 +1189,6 @@ if (mainDiv && questionPage) {
         return element;
     }
 
-    // "A", "A y B", "A, B y C"
-    const joinNames = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : names[0] || '');
 
     function renderResults() {
         const medals = document.getElementById('resultsMedals');
@@ -1179,9 +1203,9 @@ if (mainDiv && questionPage) {
         document.getElementById('resultsDetailButton').style.display = isIndividual() ? 'none' : '';
 
         if (isIndividual()) {
-            // Sin ganador ni calificación: una tarjeta centrada, con los botones dentro
+            // No winner or grading: a centered card with the buttons inside
             medals.replaceChildren(medal(INDIVIDUAL_COLOR, RESULT_PATHS.correct));
-            title.textContent = count === 1 ? 'Se respondió la pregunta' : `Se respondieron las ${count} preguntas`;
+            title.textContent = t('soloDone', { count });
             subtitle.textContent = '';
             subtitle.style.display = 'none';
             hero.append(actions);
@@ -1197,20 +1221,20 @@ if (mainDiv && questionPage) {
         const best = total.length ? Math.max(...total) : 0;
         const winners = best > 0 ? order.filter(index => total[index] === best) : [];
 
-        // Aciertos y fallos de cada equipo, en el orden del tablero
+        // Correct and wrong answers of each team, in board order
         const answersOf = (team) => questionsList.filter(question => question.answered && question.answeredBy === team);
 
         if (winners.length === 1) {
             const [winner] = winners;
             const hits = answersOf(winner).filter(question => question.correct).length;
-            title.textContent = `Gana ${teamName(winner)}`;
-            subtitle.textContent = `${pointsText(best)} · ${hits} de ${answersOf(winner).length} aciertos`;
+            title.textContent = t('wins', { team: teamName(winner) });
+            subtitle.textContent = t('winnerDetail', { points: pointsText(best), hits, total: answersOf(winner).length });
         } else if (winners.length > 1) {
-            title.textContent = 'Empate';
-            subtitle.textContent = `${joinNames(winners.map(teamName))} · ${pointsText(best)} cada uno`;
+            title.textContent = t('tie');
+            subtitle.textContent = t('tieDetail', { names: joinList(winners.map(teamName)), points: pointsText(best) });
         } else {
-            title.textContent = 'Sin ganador';
-            subtitle.textContent = 'Ningún equipo sumó puntos';
+            title.textContent = t('noWinner');
+            subtitle.textContent = t('noPoints');
         }
         const medalTeams = winners.length ? winners : [];
         medals.replaceChildren(...(medalTeams.length
@@ -1235,7 +1259,7 @@ if (mainDiv && questionPage) {
 
             const place = document.createElement('span');
             place.className = 'results-place';
-            place.textContent = `${1 + total.filter(points => points > total[team]).length}.º`;
+            place.textContent = ordinal(1 + total.filter(points => points > total[team]).length);
 
             const name = document.createElement('span');
             name.className = 'results-name';
@@ -1248,7 +1272,7 @@ if (mainDiv && questionPage) {
             const strip = document.createElement('span');
             strip.className = 'results-strip';
             strip.setAttribute('role', 'img');
-            strip.setAttribute('aria-label', `${hits} ${hits === 1 ? 'acierto' : 'aciertos'} y ${misses} ${misses === 1 ? 'fallo' : 'fallos'}`);
+            strip.setAttribute('aria-label', joinList([t('hits', { count: hits }), t('misses', { count: misses })]));
             strip.append(...answers.map(question => {
                 const dot = document.createElement('span');
                 dot.className = 'results-dot ' + (question.correct ? 'correct' : 'wrong');
@@ -1258,8 +1282,8 @@ if (mainDiv && questionPage) {
             const detail = document.createElement('span');
             detail.className = 'results-detail';
             detail.textContent = answers.length
-                ? `${hits} de ${answers.length} aciertos · ${Math.round(hits / answers.length * 100)} %`
-                : 'Sin preguntas respondidas';
+                ? t('recordDetail', { hits, total: answers.length, percent: formatPercent(hits / answers.length) })
+                : t('noAnswers');
             record.append(strip, detail);
 
             const points = document.createElement('span');
@@ -1267,7 +1291,7 @@ if (mainDiv && questionPage) {
             const number = document.createElement('span');
             number.textContent = total[team];
             const unit = document.createElement('span');
-            unit.textContent = total[team] === 1 ? 'punto' : 'puntos';
+            unit.textContent = t('pointUnit', { count: total[team] });
             points.append(number, unit);
 
             item.append(place, name, record, points);
@@ -1275,7 +1299,7 @@ if (mainDiv && questionPage) {
         }));
     }
 
-    // animate: con la entrada animada (al terminar la partida); al recargar, sin ella
+    // animate: with the entrance animation (when the match ends); without it on reload
     function showResults(animate) {
         clearInterval(timerInterval);
         currentQuestion = null;
@@ -1289,19 +1313,18 @@ if (mainDiv && questionPage) {
         document.getElementById('resultsTitle').focus({ preventScroll: true });
     }
 
-    // Volver desde el marcador: a los resultados si la partida terminó, si no al tablero
+    // Back from the scoreboard: to the results if the match is over, otherwise to the board
     function goHome() {
         if (hasResults()) showResults(false);
         else goBack();
     }
 
-    // ----- Nueva partida: elegir el juego -----
+    // ----- New match: choosing the game -----
     const newGameModal = document.getElementById('newGameModal');
     const gameOptions = document.getElementById('gameOptions');
 
-    const modeLabel = (mode) => ({ levels: 'por niveles', shared: 'banco común', individual: 'individual' }[mode] || mode);
 
-    // Muestra la lista de juegos. `warn`: avisar de que se pierde la partida actual.
+    // Shows the list of games. `warn`: say that the current match will be lost.
     function openNewGameModal(games, warn) {
         gameOptions.replaceChildren(...games.map(game => {
             const playable = !game.problem;
@@ -1319,15 +1342,15 @@ if (mainDiv && questionPage) {
             const name = document.createElement('strong');
             name.textContent = game.name;
             const details = document.createElement('small');
-            const teamsText = game.mode === 'individual' ? 'sin equipos' : `${game.teamCount} equipos`;
-            details.textContent = `${teamsText}, ${modeLabel(game.mode)}, ${game.questionCount} ${game.questionCount === 1 ? 'pregunta' : 'preguntas'}`
-                + (playable ? '' : `. No se puede jugar: ${game.problem}`);
+            const teamsText = game.mode === 'individual' ? t('noTeams') : t('teamCount', { count: game.teamCount });
+            details.textContent = t('gameOption', { teams: teamsText, mode: t(`mode_${game.mode}`), questions: t('questionCount', { count: game.questionCount }) })
+                + (playable ? '' : t('gameOptionProblem', { problem: game.problem }));
             text.append(name, details);
 
             label.append(radio, text);
             return label;
         }));
-        // Si el juego actual no se puede jugar, se marca el primero que sí
+        // If the current game cannot be played, the first playable one is selected
         if (!gameOptions.querySelector('input:checked')) {
             const first = gameOptions.querySelector('input:not(:disabled)');
             if (first) first.checked = true;
@@ -1340,11 +1363,11 @@ if (mainDiv && questionPage) {
         event.preventDefault();
         try {
             const games = await requestJson('/my-games');
-            if (!Array.isArray(games)) throw new Error('No se pudieron cargar los juegos.');
+            if (!Array.isArray(games)) throw new Error(t('gamesLoadFailed'));
             openNewGameModal(games, questionsList.some(question => question.answered) || scoresByRound.length > 0);
         } catch (error) {
-            console.error('Error al cargar los juegos:', error);
-            notify(error.message || 'No se pudieron cargar los juegos.', 'error');
+            console.error('Could not load the games:', error);
+            notify(error.message || t('gamesLoadFailed'), 'error');
         }
     }
 
@@ -1360,13 +1383,13 @@ if (mainDiv && questionPage) {
                 body: JSON.stringify({ gameId: Number(selected.value) })
             });
             if (!result.success) {
-                throw new Error(result.message || 'No se pudo empezar la partida.');
+                throw new Error(result.message || t('startFailed'));
             }
-            // El tablero cambia por completo (otro juego, otros equipos): se recarga
+            // The board changes completely (another game, other teams): reload
             location.reload();
         } catch (error) {
-            console.error('Error al empezar la partida:', error);
-            notify(error.message || 'No se pudo empezar la partida.', 'error');
+            console.error('Could not start the match:', error);
+            notify(error.message || t('startFailed'), 'error');
         }
     }
 
@@ -1379,7 +1402,7 @@ if (mainDiv && questionPage) {
     wrongAnswerBtn.addEventListener('click', () => recordAnswer(false));
     doneAnswerBtn.addEventListener('click', () => recordAnswer(null));
     showAnswerButton.addEventListener('click', showAnswer);
-    // Volver: desde la pregunta, al tablero; desde el marcador, a los resultados si la partida terminó
+    // Back: from the question, to the board; from the scoreboard, to the results if the match is over
     document.querySelectorAll('.go-back-button').forEach(button => {
         button.addEventListener('click', scorePage.contains(button) ? goHome : goBack);
     });
@@ -1396,18 +1419,18 @@ if (mainDiv && questionPage) {
 }
 
 // ===============================
-// LÓGICA PARA ADMINISTRAR PREGUNTAS (dashboard.ejs)
+// QUESTION MANAGEMENT LOGIC (dashboard.ejs)
 // ===============================
 if (window.location.pathname === '/dashboard') {
-    // Cambiar de juego
+    // Switch game
     const gameSelector = document.getElementById('gameSelector');
     if (gameSelector) {
         gameSelector.addEventListener('change', () => {
-            window.location.href = `/dashboard?juego=${encodeURIComponent(gameSelector.value)}`;
+            window.location.href = `/dashboard?game=${encodeURIComponent(gameSelector.value)}`;
         });
     }
 
-    // Comprueba que un contenido de TinyMCE tenga texto o una imagen
+    // Checks that TinyMCE content has some text or an image
     const hasContent = (html) => {
         const container = document.createElement('div');
         container.innerHTML = html;
@@ -1415,7 +1438,7 @@ if (window.location.pathname === '/dashboard') {
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-        // Inicializar TinyMCE
+        // Initialize TinyMCE
         tinymce.init({
             selector: '#question, #answer, #editQuestion, #editAnswer',
             height: 200,
@@ -1425,29 +1448,29 @@ if (window.location.pathname === '/dashboard') {
             license_key: 'gpl'
         });
 
-        const formPregunta = document.getElementById('formQuestion');
+        const questionForm = document.getElementById('formQuestion');
         const saveButton = document.getElementById('saveButton');
 
         saveButton.addEventListener('click', async (e) => {
             e.preventDefault();
 
-            if (!formPregunta) {
-                console.error('No se encontró el formulario.');
+            if (!questionForm) {
+                console.error('Question form not found.');
                 return;
             }
 
-            // Guardar el contenido de TinyMCE en el textarea
+            // Copy the TinyMCE content to the textarea
             tinymce.triggerSave();
 
             if (!hasContent(tinymce.get('question').getContent()) || !hasContent(tinymce.get('answer').getContent())) {
-                showMessage('La pregunta y la respuesta no pueden estar vacías.', 'error');
+                showMessage(t('emptyQuestion'), 'error');
                 return;
             }
 
             try {
                 const data = await requestJson('/dashboard', {
                     method: 'POST',
-                    body: new FormData(formPregunta)
+                    body: new FormData(questionForm)
                 });
                 showMessage(data.message, data.success ? 'success' : 'error');
             } catch (error) {
@@ -1473,7 +1496,7 @@ if (window.location.pathname === '/dashboard') {
                 const answer = row.querySelector('.q-answer-content').innerHTML;
                 const image = row.dataset.image || null;
 
-                // Establecer los valores en los campos del formulario
+                // Fill in the form fields
                 const editGroupSelect = document.getElementById('editGroupId');
                 if (editGroupSelect) {
                     editGroupSelect.value = row.dataset.group;
@@ -1481,7 +1504,7 @@ if (window.location.pathname === '/dashboard') {
                 editIdInput.value = questionId;
                 document.getElementById('editImage').value = '';
 
-                // Si la imagen existe, la mostramos en el modal
+                // If there is an image, show it in the dialog
                 if (image) {
                     showImage.src = image;
                     showImage.style.display = 'block';
@@ -1493,7 +1516,7 @@ if (window.location.pathname === '/dashboard') {
                     deleteImageButton.style.display = 'none';
                 }
 
-                // Establecer el contenido de la pregunta y la respuesta en el editor TinyMCE
+                // Put the question and answer into the TinyMCE editors
                 tinymce.get('editQuestion').setContent(question);
                 tinymce.get('editAnswer').setContent(answer);
 
@@ -1501,13 +1524,13 @@ if (window.location.pathname === '/dashboard') {
             });
         });
 
-        // Eliminar la imagen de la pregunta que está abierta en el modal
+        // Delete the image of the question open in the dialog
         deleteImageButton.addEventListener('click', async () => {
             const questionId = editIdInput.value;
             if (!questionId || !await confirmDialog({
-                title: '¿Eliminar la imagen?',
-                message: 'La pregunta se quedará sin imagen. El archivo se borra del servidor.',
-                confirmText: 'Eliminar imagen',
+                title: t('deleteImageTitle'),
+                message: t('deleteImageMessage'),
+                confirmText: t('deleteImage'),
                 danger: true,
             })) return;
 
@@ -1535,12 +1558,12 @@ if (window.location.pathname === '/dashboard') {
 
             const formData = new FormData(e.target);
 
-            // Contenido de TinyMCE sin el formateo extra
+            // TinyMCE content without the extra formatting
             const questionContent = tinymce.get('editQuestion').getContent({ format: 'raw' });
             const answerContent = tinymce.get('editAnswer').getContent({ format: 'raw' });
 
             if (!hasContent(questionContent) || !hasContent(answerContent)) {
-                showModalMessage('La pregunta y la respuesta no pueden estar vacías.', 'error');
+                showModalMessage(t('emptyQuestion'), 'error');
                 return;
             }
 
@@ -1566,9 +1589,9 @@ if (window.location.pathname === '/dashboard') {
                 const id = button.getAttribute('data-id');
                 const text = button.closest('tr').querySelector('.q-question').textContent.trim();
                 if (!await confirmDialog({
-                    title: '¿Eliminar esta pregunta?',
-                    message: `"${text.length > 90 ? text.slice(0, 90) + '…' : text}". Se borra con su respuesta e imagen y no se puede deshacer.`,
-                    confirmText: 'Eliminar pregunta',
+                    title: t('deleteQuestionTitle'),
+                    message: t('deleteQuestionMessage', { text: text.length > 90 ? text.slice(0, 90) + '…' : text }),
+                    confirmText: t('deleteQuestion'),
                     danger: true,
                 })) return;
 
@@ -1583,7 +1606,7 @@ if (window.location.pathname === '/dashboard') {
         });
     }
 
-    // Buscar y filtrar por equipo, sin recargar la página
+    // Search and filter by team without reloading the page
     const searchInput = document.getElementById('questionSearch');
     const teamFilter = document.getElementById('teamFilter');
     const questionRows = [...document.querySelectorAll('.questions-list tbody tr')];
@@ -1603,8 +1626,8 @@ if (window.location.pathname === '/dashboard') {
         const count = document.getElementById('filterCount');
         if (count) {
             count.textContent = shown === questionRows.length
-                ? `${questionRows.length} ${questionRows.length === 1 ? 'pregunta' : 'preguntas'}`
-                : `${shown} de ${questionRows.length} preguntas`;
+                ? t('filterAll', { count: questionRows.length })
+                : t('filterSome', { shown, total: questionRows.length });
         }
         const none = document.getElementById('noMatches');
         if (none) none.style.display = shown ? 'none' : '';
@@ -1613,14 +1636,12 @@ if (window.location.pathname === '/dashboard') {
     if (teamFilter) teamFilter.addEventListener('change', filterQuestions);
     if (questionRows.length) filterQuestions();
 
-    // Reordenar las preguntas al azar
+    // Shuffle the questions
     const reorderButton = document.getElementById('reorderQuestions');
     if (reorderButton) {
         reorderButton.addEventListener('click', async () => {
-            const message = reorderButton.dataset.mode === 'levels'
-                ? 'Las preguntas cambiarán de orden al azar en el tablero. Cada una se queda en su equipo. No se puede deshacer. ¿Continuar?'
-                : 'Las preguntas cambiarán de orden al azar en el tablero. No se puede deshacer. ¿Continuar?';
-            if (!await confirmDialog({ title: '¿Reordenar las preguntas al azar?', message: message.replace(' ¿Continuar?', ''), confirmText: 'Reordenar' })) return;
+            const message = reorderButton.dataset.mode === 'levels' ? t('reorderLevels') : t('reorderOther');
+            if (!await confirmDialog({ title: t('reorderTitle'), message, confirmText: t('reorder') })) return;
 
             try {
                 const data = await requestJson('/reorder-questions', {
@@ -1638,14 +1659,14 @@ if (window.location.pathname === '/dashboard') {
 }
 
 // ===============================
-// LÓGICA PARA ADMINISTRAR USUARIOS (users.ejs)
+// USER MANAGEMENT LOGIC (users.ejs)
 // ===============================
 if (window.location.pathname === '/users') {
     const addUserForm = document.getElementById('addUserForm');
 
     if (addUserForm) {
         addUserForm.addEventListener('submit', async (event) => {
-            event.preventDefault(); // Evita el envío de formulario estándar
+            event.preventDefault(); // Prevents the normal form submission
 
             try {
                 const data = await requestJson('/users', {
@@ -1660,8 +1681,8 @@ if (window.location.pathname === '/users') {
                     showMessage(data.message, 'error');
                 }
             } catch (error) {
-                console.error('Error al agregar usuario:', error);
-                showMessage(error.message || 'Ocurrió un error inesperado al agregar el usuario.', 'error');
+                console.error('Could not add the user:', error);
+                showMessage(error.message || t('addUserFailed'), 'error');
             }
         });
     }
@@ -1678,9 +1699,9 @@ if (window.location.pathname === '/users') {
                 document.getElementById('editUser').value = user.username;
                 document.getElementById('editFirstName').value = user.firstName;
                 document.getElementById('editLastName').value = user.lastName;
-                document.getElementById('editPassword').value = ''; // Vacía = se mantiene la contraseña actual
+                document.getElementById('editPassword').value = ''; // Empty = the current password is kept
                 document.getElementById('editIsAdmin').checked = user.isAdmin;
-                // El administrador no puede quitarse a sí mismo el rol
+                // Administrators cannot remove their own role
                 document.getElementById('editIsAdmin').disabled = row.dataset.self === 'true';
 
                 openModal(editModal);
@@ -1707,7 +1728,7 @@ if (window.location.pathname === '/users') {
                 });
                 showModalMessage(data.message, data.success ? 'success' : 'error');
             } catch (error) {
-                console.error('Error al actualizar usuario:', error);
+                console.error('Could not update the user:', error);
                 showModalMessage(error.message, 'error');
             }
         });
@@ -1718,9 +1739,9 @@ if (window.location.pathname === '/users') {
                 const user = JSON.parse(button.closest('tr').dataset.user);
                 const name = `${user.firstName} ${user.lastName}`.trim();
                 if (!await confirmDialog({
-                    title: '¿Eliminar este usuario?',
-                    message: `${name || 'El usuario'} dejará de poder entrar, y se borrarán sus juegos y sus preguntas. No se puede deshacer.`,
-                    confirmText: 'Eliminar usuario',
+                    title: t('deleteUserTitle'),
+                    message: t('deleteUserMessage', { name: name || t('theUser') }),
+                    confirmText: t('deleteUser'),
                     danger: true,
                 })) return;
 
@@ -1728,7 +1749,7 @@ if (window.location.pathname === '/users') {
                     const data = await requestJson(`/users/${id}`, { method: 'DELETE' });
                     showUsersMessage(data.message, data.success ? 'success' : 'error');
                 } catch (error) {
-                    console.error('Error al eliminar usuario:', error);
+                    console.error('Could not delete the user:', error);
                     showUsersMessage(error.message, 'error');
                 }
             });
@@ -1737,37 +1758,40 @@ if (window.location.pathname === '/users') {
 }
 
 // ===============================
-// LÓGICA PARA ADMINISTRAR JUEGOS (games.ejs)
+// GAME MANAGEMENT LOGIC (games.ejs)
 // ===============================
 if (window.location.pathname === '/games') {
     const showGamesMessage = (message, type) => showMessageIn('gamesMessageBox', 'gamesMessageText', message, type);
     const colorNames = Object.keys(window.TEAM_COLORS);
     const limits = window.GAME_LIMITS;
-    const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-    // Nombre por defecto de un equipo: el de su color, como en el servidor
-    const teamNameForColor = (color) => `Equipo ${capitalize(color)}`;
+    const colorLabel = (color) => (window.TEAM_COLOR_NAMES || {})[color] || color;
+    const defaultNames = window.TEAM_DEFAULT_NAMES || {};
+    // Default team name: the one of its color, in the user's language, as on the server
+    const teamNameForColor = (color) => (defaultNames[color] || [])[['en', 'es', 'pt'].indexOf(LANG)] || colorLabel(color);
+    // Whether a name is still the default one of its color, in any language
+    const isDefaultName = (name, color) => (defaultNames[color] || []).some(value => value.toLowerCase() === name.trim().toLowerCase());
 
-    // El modo individual no tiene equipos: el campo de preguntas pasa a ser el total del juego
+    // Individual mode has no teams: the questions field becomes the game total
     function setQuestionsField(input, label, help, individual) {
-        label.textContent = individual ? 'Número de preguntas' : 'Preguntas por equipo';
+        label.textContent = individual ? t('numberOfQuestions') : t('questionsPerTeam');
         input.max = individual ? limits.MAX_INDIVIDUAL_QUESTIONS : limits.MAX_QUESTIONS_PER_TEAM;
         if (help) {
             help.textContent = individual
-                ? `Hasta ${limits.MAX_INDIVIDUAL_QUESTIONS} preguntas.`
-                : 'En banco común, el banco admite esta cantidad multiplicada por el número de equipos.';
+                ? t('upTo', { max: limits.MAX_INDIVIDUAL_QUESTIONS })
+                : t('sharedHelp');
         }
     }
 
-    // Crear juego
+    // Create a game
     const newGameForm = document.getElementById('newGameForm');
     const newGameQuestions = document.getElementById('gameQuestionsPerTeam');
-    // El modo se elige con tres tarjetas (radios name="mode")
+    // The mode is chosen with three cards (radios name="mode")
     const newGameMode = () => newGameForm.querySelector('input[name="mode"]:checked').value;
     newGameForm.querySelectorAll('input[name="mode"]').forEach(radio => radio.addEventListener('change', () => {
         const individual = newGameMode() === 'individual';
         document.getElementById('gameTeamsGroup').style.display = individual ? 'none' : '';
         setQuestionsField(newGameQuestions, document.getElementById('gameQuestionsLabel'), document.getElementById('gameQuestionsHelp'), individual);
-        // Valores por defecto de cada modo: 36 preguntas en individual, 12 por equipo con equipos
+        // Default values for each mode: 36 questions in individual, 12 per team with teams
         if (individual && Number(newGameQuestions.value) === 12) newGameQuestions.value = limits.DEFAULT_INDIVIDUAL_QUESTIONS;
         if (!individual && Number(newGameQuestions.value) === limits.DEFAULT_INDIVIDUAL_QUESTIONS) newGameQuestions.value = 12;
     }));
@@ -1788,18 +1812,18 @@ if (window.location.pathname === '/games') {
             });
             showMessage(data.message, data.success ? 'success' : 'error');
         } catch (error) {
-            console.error('Error al crear el juego:', error);
+            console.error('Could not create the game:', error);
             showMessage(error.message, 'error');
         }
     });
 
-    // Editar juego
+    // Edit a game
     const gameModal = document.getElementById('gameModal');
     const teamsContainer = document.getElementById('editTeams');
     const addTeamButton = document.getElementById('addTeamButton');
 
-    // Una fila por equipo: nombre y color. Solo se puede quitar el último equipo,
-    // para que los demás conserven su posición y sus preguntas.
+    // One row per team: name and color. Only the last team can be removed,
+    // so the others keep their position and their questions.
     function renderTeams(teams) {
         teamsContainer.replaceChildren(...teams.map((team, index) => {
             const row = document.createElement('div');
@@ -1814,22 +1838,22 @@ if (window.location.pathname === '/games') {
             name.maxLength = 50;
             name.value = team.name;
             name.required = true;
-            name.setAttribute('aria-label', `Nombre del equipo ${index + 1}`);
+            name.setAttribute('aria-label', t('teamNameLabel', { number: index + 1 }));
             name.addEventListener('input', () => { teams[index].name = name.value; });
 
             const color = document.createElement('select');
-            color.setAttribute('aria-label', `Color del equipo ${index + 1}`);
+            color.setAttribute('aria-label', t('teamColorLabel', { number: index + 1 }));
             colorNames.forEach(colorName => {
                 const option = document.createElement('option');
                 option.value = colorName;
-                option.textContent = capitalize(colorName);
+                option.textContent = colorLabel(colorName);
                 color.appendChild(option);
             });
             color.value = team.color;
             color.addEventListener('change', () => {
-                // Si el equipo conserva el nombre de su color, el nombre cambia con el color;
-                // un nombre personalizado no se toca
-                if (teams[index].name.trim().toLowerCase() === teamNameForColor(teams[index].color).toLowerCase()) {
+                // If the team still has its color's default name, the name changes with the color;
+                // a custom name is left alone
+                if (isDefaultName(teams[index].name, teams[index].color)) {
                     teams[index].name = teamNameForColor(color.value);
                     name.value = teams[index].name;
                 }
@@ -1842,7 +1866,7 @@ if (window.location.pathname === '/games') {
                 const remove = document.createElement('button');
                 remove.type = 'button';
                 remove.className = 'delete-button';
-                remove.textContent = 'Quitar';
+                remove.textContent = t('remove');
                 remove.addEventListener('click', () => {
                     teams.pop();
                     renderTeams(teams);
@@ -1855,8 +1879,8 @@ if (window.location.pathname === '/games') {
     }
 
     let editingTeams = [];
-    let editingMode = null;     // Modo del juego al abrir el formulario
-    let editingQuestions = 0;   // Preguntas del juego al abrir el formulario
+    let editingMode = null;     // Game mode when the form was opened
+    let editingQuestions = 0;   // Game questions when the form was opened
 
     addTeamButton.addEventListener('click', () => {
         const usedColors = new Set(editingTeams.map(team => team.color));
@@ -1872,11 +1896,11 @@ if (window.location.pathname === '/games') {
             document.getElementById('editGameName').value = game.name;
             document.getElementById('editGameMode').value = game.mode;
             document.getElementById('editGameQuestionsPerTeam').value = game.questionsPerTeam;
-            // Un tiempo que no está en la lista (por ejemplo, de un archivo importado) se añade como opción
+            // A time that is not in the list (for example, from an imported file) is added as an option
             const timeSelect = document.getElementById('editGameQuestionSeconds');
             timeSelect.querySelectorAll('option[data-custom]').forEach(option => option.remove());
             if (![...timeSelect.options].some(option => Number(option.value) === game.questionSeconds)) {
-                const option = new Option(`${game.questionSeconds} segundos`, game.questionSeconds);
+                const option = new Option(t('secondsOption', { count: game.questionSeconds }), game.questionSeconds);
                 option.dataset.custom = '1';
                 timeSelect.add(option);
             }
@@ -1891,7 +1915,7 @@ if (window.location.pathname === '/games') {
         });
     });
 
-    // Muestra u oculta los equipos según el modo elegido en el formulario de edición
+    // Shows or hides the teams according to the mode chosen in the edit form
     const editModeSelect = document.getElementById('editGameMode');
     const editQuestionsInput = document.getElementById('editGameQuestionsPerTeam');
     function showEditFields(mode) {
@@ -1899,18 +1923,18 @@ if (window.location.pathname === '/games') {
         document.getElementById('editTeamsGroup').style.display = individual ? 'none' : '';
         setQuestionsField(editQuestionsInput, document.getElementById('editGameQuestionsLabel'), null, individual);
     }
-    let previousEditMode = null; // Modo elegido antes del último cambio en el formulario
+    let previousEditMode = null; // Mode chosen before the last change in the form
     editModeSelect.addEventListener('change', () => {
         const mode = editModeSelect.value;
         const fromIndividual = previousEditMode === 'individual';
         const toIndividual = mode === 'individual';
         const value = Number(editQuestionsInput.value) || 0;
         if (toIndividual && !fromIndividual) {
-            // De preguntas por equipo a preguntas en total
+            // From questions per team to questions in total
             const total = value * Math.max(1, editingTeams.length);
             editQuestionsInput.value = Math.min(limits.MAX_INDIVIDUAL_QUESTIONS, Math.max(total, editingQuestions, 1));
         } else if (fromIndividual && !toIndividual) {
-            // A un modo con equipos: si no tiene, se le crean los de siempre (3, por su color)
+            // To a mode with teams: if it has none, the usual ones are created (3, named after their color)
             if (editingTeams.length < limits.MIN_TEAMS) {
                 editingTeams = colorNames.slice(0, 3).map(color => ({ name: teamNameForColor(color), color }));
                 renderTeams(editingTeams);
@@ -1927,14 +1951,12 @@ if (window.location.pathname === '/games') {
         const id = document.getElementById('editGameId').value;
         const newMode = document.getElementById('editGameMode').value;
 
-        // Cambiar de modo recoloca las preguntas: se avisa antes
+        // Changing the mode moves the questions: warn first
         if (newMode !== editingMode && editingQuestions > 0) {
-            const message = newMode === 'levels'
-                ? 'Las preguntas se repartirán entre los equipos en su orden actual, llenando un equipo tras otro. Después revisa a qué equipo quedó cada una. ¿Continuar?'
-                : newMode === 'individual'
-                    ? 'Todas las preguntas pasarán a un único banco y el juego dejará de tener equipos. ¿Continuar?'
-                    : 'Todas las preguntas pasarán a un banco común y dejarán de pertenecer a un equipo. ¿Continuar?';
-            if (!await confirmDialog({ title: '¿Cambiar el modo del juego?', message: message.replace(' ¿Continuar?', ''), confirmText: 'Cambiar el modo' })) return;
+            const message = newMode === 'levels' ? t('modeToLevels')
+                : newMode === 'individual' ? t('modeToIndividual')
+                    : t('modeToShared');
+            if (!await confirmDialog({ title: t('modeTitle'), message, confirmText: t('changeMode') })) return;
         }
 
         const payload = {
@@ -1952,13 +1974,13 @@ if (window.location.pathname === '/games') {
             });
             showModalMessage(data.message, data.success ? 'success' : 'error');
         } catch (error) {
-            console.error('Error al actualizar el juego:', error);
+            console.error('Could not update the game:', error);
             showModalMessage(error.message, 'error');
         }
     });
 
-    // Importar juego desde un archivo. Los errores se muestran en una lista que no desaparece sola,
-    // para poder corregir el archivo con calma.
+    // Import a game from a file. Errors are shown in a list that does not go away on its own,
+    // so the file can be fixed calmly.
     const importForm = document.getElementById('importGameForm');
     const importButton = document.getElementById('importButton');
     const importErrors = document.getElementById('importErrors');
@@ -1966,9 +1988,9 @@ if (window.location.pathname === '/games') {
         event.preventDefault();
         importErrors.classList.add('hidden');
         importButton.disabled = true;
-        importButton.textContent = 'Importando...';
+        importButton.textContent = t('importing');
         try {
-            const data = await requestJson('/games/importar', { method: 'POST', body: new FormData(importForm) });
+            const data = await requestJson('/games/import', { method: 'POST', body: new FormData(importForm) });
             if (data.success) {
                 closeModal(document.getElementById('importModal'));
                 showGamesMessage(data.message, 'success');
@@ -1983,30 +2005,30 @@ if (window.location.pathname === '/games') {
             }));
             importErrors.classList.remove('hidden');
         } catch (error) {
-            console.error('Error al importar el juego:', error);
+            console.error('Could not import the game:', error);
             showGamesMessage(error.message, 'error');
         } finally {
             importButton.disabled = false;
-            importButton.textContent = 'Importar juego';
+            importButton.textContent = t('importGame');
         }
     });
 
-    // Eliminar juego
+    // Delete a game
     document.querySelectorAll('.table-container .delete-button').forEach(button => {
         button.addEventListener('click', async () => {
             button.closest('details').removeAttribute('open');
             const name = JSON.parse(button.closest('tr').dataset.game).name;
             if (!await confirmDialog({
-                title: '¿Eliminar este juego?',
-                message: `"${name}" se borrará con todas sus preguntas e imágenes. No se puede deshacer.`,
-                confirmText: 'Eliminar juego',
+                title: t('deleteGameTitle'),
+                message: t('deleteGameMessage', { name }),
+                confirmText: t('deleteGame'),
                 danger: true,
             })) return;
             try {
                 const data = await requestJson(`/games/${button.dataset.id}`, { method: 'DELETE' });
                 showGamesMessage(data.message, data.success ? 'success' : 'error');
             } catch (error) {
-                console.error('Error al eliminar el juego:', error);
+                console.error('Could not delete the game:', error);
                 showGamesMessage(error.message, 'error');
             }
         });
@@ -2014,13 +2036,14 @@ if (window.location.pathname === '/games') {
 }
 
 // ===============================
-// LÓGICA PARA BOTONES DE NAVEGACIÓN Y LOGOUT
+// NAVIGATION AND SIGN-OUT BUTTONS
 // ===============================
 const navigationButtons = {
     homeButton: '/',
     gamesButton: '/games',
     questionsButton: '/dashboard',
     usersButton: '/users',
+    helpButton: '/help',
 };
 
 Object.entries(navigationButtons).forEach(([buttonId, url]) => {
@@ -2032,7 +2055,7 @@ Object.entries(navigationButtons).forEach(([buttonId, url]) => {
     }
 });
 
-// Lógica para el botón de cierre de sesión
+// Sign-out button
 const logoutButton = document.getElementById('logoutButton');
 if (logoutButton) {
     logoutButton.addEventListener('click', () => {
@@ -2043,12 +2066,12 @@ if (logoutButton) {
             if (response.ok) {
                 window.location.href = '/login';
             } else {
-                notify('No se pudo cerrar la sesión.', 'error');
+                notify(t('logoutFailed'), 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            notify('No se pudo cerrar la sesión.', 'error');
+            notify(t('logoutFailed'), 'error');
         });
     });
 }

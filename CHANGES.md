@@ -1,83 +1,96 @@
-# Cambios
+# Changes
 
-Historial de versiones de Trivia App, de la más reciente a la más antigua.
+Version history of Trivia App, from newest to oldest.
+
+## 3.1.0 — 2026-12-14
+
+The interface in three languages, and a help page.
+
+- The interface is available in English, Spanish and Portuguese. The language follows the browser's and can be changed from the menu or the sign-in page; the choice is remembered.
+- New games and teams take their default names in the user's language ("My game", "Yellow Team"...).
+- Game files use version 2 of the format, with English keys and values (`name`, `mode`, `teams`, `question`, `answer`...). Version 1 files, with Spanish keys, are still imported. The downloadable template is written in the interface language.
+- The game file errors are reported in the interface language.
+- New Help page, in the menu of every page: how to get started, the game modes, how a match is played, preparing games and questions, importing and exporting, language and users.
+- Fixed: when a game file had a JSON syntax error, the message did not always say on which line and column (it depended on the error and on the Node.js version). The position is now found by the app itself.
+- Some internal addresses were renamed to English (`/games/template`, `/games/import`, `/games/:id/export`).
+- The documentation, the screenshots, this history and the code comments are now in English. The game file format has its own page (`docs/game-file.md`).
 
 ## 3.0.0 — 2026-12-11
 
-Nueva interfaz completa.
+A complete new interface.
 
-- Aspecto renovado en todas las páginas: tipografía propia (Lexend, incluida en la aplicación, por lo que funciona sin internet), colores de equipo más suaves y una cabecera común.
-- El tablero ocupa toda la pantalla y cada equipo empieza en una fila nueva. Un panel lateral muestra el turno y el marcador en vivo.
-- En el modo por niveles se atenúa todo lo que no pertenece al equipo en turno.
-- La pregunta muestra el cronómetro como un anillo y la respuesta en un panel aparte. Si hay imagen, se reduce al mostrar la respuesta.
-- Marcador con una tarjeta por equipo, ordenadas por puntos, y la tabla de rondas con la ronda en curso.
-- Pantalla de resultados al terminar la partida: ganador o empate, clasificación y aciertos y fallos de cada equipo. En el modo individual, una tarjeta de cierre.
-- La gestión de juegos, preguntas y usuarios se rehízo con listas, diálogos, buscador y filtro de preguntas.
-- Los avisos y confirmaciones del navegador se sustituyen por diálogos propios, accesibles con el teclado.
-- Logo y favicon con la paleta nueva.
-- Documentación más breve, con capturas de pantalla. El formato del archivo de juego tiene su propia página (`docs/archivo-de-juego.md`).
+- A renewed look on every page: its own typeface (Lexend, bundled with the app, so it works offline), softer team colors and a common header.
+- The board fills the screen and each team starts on a new row. A side panel shows the turn and the live scoreboard.
+- In by-level mode, everything that does not belong to the team whose turn it is is dimmed.
+- The question shows the timer as a ring and the answer in a separate panel. If there is an image, it shrinks when the answer is shown.
+- Scoreboard with one card per team, sorted by points, and the table of rounds including the current one.
+- Results screen at the end of the match: winner or tie, ranking and each team's right and wrong answers. In individual mode, a closing card.
+- Managing games, questions and users was rebuilt with lists, dialogs, a search box and a question filter.
+- The browser's alerts and confirmations are replaced by the app's own dialogs, usable with the keyboard.
+- Logo and favicon with the new palette.
+- Shorter documentation, with screenshots. The game file format has its own page.
 
 ## 2.5.1 — 2026-12-11
 
-- Juego de ejemplo listo para importar desde Administrar juegos: Metodología de la Investigación, 36 preguntas en banco común con 3 equipos. Ya no hace falta cargar datos de ejemplo desde MySQL.
+- Example game ready to import from Manage games: Research Methodology, 36 questions in a shared bank with 3 teams. Loading example data from MySQL is no longer needed.
 
 ## 2.5.0 — 2026-12-11
 
-- Nuevo modo individual, pensado para seminarios y evaluaciones orales. No hay equipos, turnos ni marcador: la aplicación solo marca las preguntas respondidas y el profesor califica por su cuenta.
-- La barra muestra el avance (por ejemplo, «Respondidas: 12 de 36»).
-- Hasta 60 preguntas por juego en este modo (36 por defecto).
-- Un juego puede pasar de un modo con equipos al individual, y al revés.
-- El archivo de juego admite el modo individual.
+- New individual mode, meant for seminars and oral assessments. There are no teams, turns or scoreboard: the app only marks the answered questions and the teacher grades on their own.
+- The bar shows the progress (for example, "Answered: 12 of 36").
+- Up to 60 questions per game in this mode (36 by default).
+- A game can switch from a mode with teams to individual, and back.
+- The game file supports individual mode.
 
 ## 2.4.1 — 2026-12-11
 
-- La instalación se simplifica: el esquema completo de la base de datos está en `config/database.sql` y ya no hay scripts para actualizar bases de versiones anteriores.
+- Simpler installation: the complete database schema is in `config/database.sql` and there are no longer scripts to upgrade databases from earlier versions.
 
 ## 2.4.0 — 2026-12-11
 
-- Cada juego tiene su propio tiempo por pregunta: entre 15 segundos y 5 minutos, 1 minuto por defecto. Cambiarlo durante una partida no la reinicia.
-- Con más de un minuto, el cronómetro muestra minutos y segundos.
-- En el modo banco común, antes de comenzar, una ola de colores recorre el tablero como pantalla de espera. Si el sistema pide reducir el movimiento, no hay animación.
-- El archivo de juego admite el tiempo por pregunta.
+- Each game has its own time per question: between 15 seconds and 5 minutes, 1 minute by default. Changing it during a match does not restart it.
+- With more than a minute, the timer shows minutes and seconds.
+- In shared bank mode, before starting, a wave of colors runs across the board as a waiting screen. If the system asks for reduced motion, there is no animation.
+- The game file supports the time per question.
 
 ## 2.3.0 — 2026-12-10
 
-- Cada partida empieza con una presentación del juego: su nombre, el tablero con todos los colores y el botón Comenzar. Sirve para explicar las reglas antes de empezar.
-- Al recargar la página no se vuelve a la presentación. Nueva partida sí la muestra.
+- Each match starts with a presentation of the game: its name, the board with all the colors and the Start button. It is there to explain the rules before starting.
+- Reloading the page does not go back to the presentation. New match does show it.
 
 ## 2.2.0 — 2026-12-10
 
-- Los equipos se llaman por su color por defecto (Equipo Amarillo, Equipo Rojo…). Si se cambia el color, el nombre cambia con él, salvo que se haya puesto un nombre propio.
-- La lista de juegos se lee mejor en pantallas medianas y en el móvil.
+- Teams are named after their color by default (Yellow Team, Red Team…). If the color changes, the name changes with it, unless a custom name was given.
+- The games list is easier to read on medium screens and on phones.
 
 ## 2.1.0 — 2026-12-10
 
-- Exportar e importar juegos en un archivo JSON que incluye equipos, preguntas e imágenes. Sirve para hacer copias o compartir juegos con otros profesores.
-- Importar crea siempre un juego nuevo y nunca modifica los existentes.
-- El formato está pensado para escribirlo a mano. Hay una plantilla de ejemplo descargable.
-- Si el archivo tiene errores, la aplicación indica dónde está cada uno antes de crear nada.
-- El contenido importado se limpia para evitar código malicioso.
-- El turno se muestra también en el modo por niveles. Las casillas de los equipos sin turno se ven atenuadas, aunque se pueden abrir igualmente.
+- Export and import games in a JSON file that includes teams, questions and images. Use it to make copies or share games with other teachers.
+- Importing always creates a new game and never changes existing ones.
+- The format is designed to be written by hand. There is a downloadable example template.
+- If the file has errors, the app shows where each one is before creating anything.
+- Imported content is cleaned to prevent malicious code.
+- The turn is also shown in by-level mode. The tiles of the teams that do not have the turn are dimmed, although they can still be opened.
 
 ## 2.0.0 — 2026-12-10
 
-Varios juegos por usuario y nuevos modos.
+Several games per user and new modes.
 
-- Cada usuario puede tener varios juegos, cada uno con su nombre, su modo y de 2 a 4 equipos con nombre y color.
-- Modo por niveles: cada equipo tiene sus propias preguntas, por ejemplo una por año de la carrera.
-- Modo banco común: todos los equipos responden del mismo banco y la aplicación lleva el turno.
-- Nueva página Administrar juegos y botón Nueva partida para elegir qué juego empezar.
-- No se puede jugar con un equipo que no tenga preguntas.
-- Las preguntas respondidas muestran el color del equipo que las respondió y un icono de acierto o fallo, con una breve animación al calificar.
+- Each user can have several games, each with its own name, mode and 2 to 4 teams with name and color.
+- By-level mode: each team has its own questions, for example one per year of the degree.
+- Shared bank mode: all the teams answer from the same bank and the app keeps the turn.
+- New Manage games page and New match button to choose which game to start.
+- A team without questions cannot be played.
+- Answered questions show the color of the team that answered them and a right or wrong icon, with a short animation when graded.
 
 ## 1.0.1 — 2026-12-10
 
-Primera versión publicada.
+First published version.
 
-- Tablero de 36 preguntas repartidas entre tres equipos, con cuenta regresiva de 1 minuto, opción de ver la respuesta y registro de aciertos y fallos.
-- Marcador por rondas.
-- Gestión de preguntas con editor de texto enriquecido e imágenes.
-- Usuarios con dos roles, Administrador y Usuario, y contraseñas cifradas.
-- Seguridad: cada usuario solo ve y modifica su propio contenido; subida limitada a imágenes de hasta 5 MB; bloqueo tras varios intentos de acceso fallidos.
-- Funciona sin conexión a internet.
-- Tablero utilizable con el teclado.
+- Board of 36 questions split among three teams, with a 1-minute countdown, an option to see the answer and a record of right and wrong answers.
+- Scoreboard by rounds.
+- Question management with a rich text editor and images.
+- Users with two roles, Administrator and User, and hashed passwords.
+- Security: each user only sees and changes their own content; uploads limited to images of up to 5 MB; lockout after several failed sign-in attempts.
+- Works without an internet connection.
+- Board usable with the keyboard.

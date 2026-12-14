@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 jbulies
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Tablero y partida en curso
+// Board and current match
 const express = require('express');
 const pool = require('../config/db_config');
 const { isAuthenticated } = require('../lib/auth');
@@ -11,24 +11,24 @@ const { MODES, loadGameState, answeringTeam, recordAnswer, recordIndividualAnswe
 
 const router = express.Router();
 
-// Equipo al que pertenece una pregunta en un juego por niveles (índice desde 0)
+// Team a question belongs to in a by-level game (0-based index)
 const teamOfGroup = (groupId) => groupId - 1;
 
-// Marcador para el navegador: equipos, rondas cerradas y la ronda abierta
-// (puntos de cada equipo y cuántas preguntas ha respondido en ella)
+// Scoreboard for the browser: teams, closed rounds and the open round
+// (each team's points and how many questions it has answered in it)
 const scoreboard = (game, state) => ({
     teams: publicGame(game).teams,
     rounds: state.scoresByRound,
     current: { points: state.currentRound, answers: state.answersThisRound },
 });
 
-// Tablero principal
+// Main board
 router.get('/', isAuthenticated, (req, res) => {
     res.render('index', { isAdmin: req.user.isAdmin });
 });
 
-// Juego en curso, marcador y preguntas, indicando cuáles ya se respondieron y quién las respondió
-// (todo en una sola petición: así el tablero no crea dos partidas a la vez al cargar)
+// Current game, scoreboard and questions, with which ones were answered and by whom
+// (all in one request, so the board never creates two matches at once while loading)
 router.get('/questions', isAuthenticated, async (req, res) => {
     try {
         const { game, state } = await loadGameState(pool, req);
@@ -40,10 +40,10 @@ router.get('/questions', isAuthenticated, async (req, res) => {
         );
         res.json({
             game: publicGame(game),
-            chosen: Boolean(state.chosen), // false: la partida empezó sola con el juego por defecto
-            problem: await playProblem(pool, game), // motivo por el que no se puede jugar, o null
-            started: hasStarted(state), // false: se está presentando el juego
-            turn: currentTurn(state, questions), // null si ya no quedan preguntas
+            chosen: Boolean(state.chosen), // false: the match started on its own with the default game
+            problem: await playProblem(pool, game, req.t), // why it cannot be played, or null
+            started: hasStarted(state), // false: the game is being presented
+            turn: currentTurn(state, questions), // null when no questions are left
             scoreboard: scoreboard(game, state),
             questions: questions.map(question => {
                 const answer = state.answered[question.id];
@@ -61,11 +61,11 @@ router.get('/questions', isAuthenticated, async (req, res) => {
     }
 });
 
-// Una pregunta del juego en curso
+// A question of the current game
 router.get('/questions/:id', isAuthenticated, async (req, res) => {
     const id = parseId(req.params.id);
     if (!id) {
-        return res.status(404).json({ success: false, message: 'Pregunta no encontrada.' });
+        return res.status(404).json({ success: false, message: req.t('errors.questionNotFound') });
     }
 
     try {
@@ -75,7 +75,7 @@ router.get('/questions/:id', isAuthenticated, async (req, res) => {
             [id, game.id]
         );
         if (!question) {
-            return res.status(404).json({ success: false, message: 'Pregunta no encontrada.' });
+            return res.status(404).json({ success: false, message: req.t('errors.questionNotFound') });
         }
         res.json(question);
     } catch (err) {
@@ -83,7 +83,7 @@ router.get('/questions/:id', isAuthenticated, async (req, res) => {
     }
 });
 
-// Puntuaciones de las rondas cerradas en la partida actual
+// Scores of the closed rounds in the current match
 router.get('/scoreboard', isAuthenticated, async (req, res) => {
     try {
         const { game, state } = await loadGameState(pool, req);
@@ -94,7 +94,7 @@ router.get('/scoreboard', isAuthenticated, async (req, res) => {
     }
 });
 
-// Termina la presentación del juego y empieza la partida: desde aquí se muestra el turno
+// Ends the presentation and starts the match: from now on the turn is shown
 router.post('/start-game', isAuthenticated, async (req, res) => {
     try {
         const { state } = await loadGameState(pool, req);
@@ -106,23 +106,23 @@ router.post('/start-game', isAuthenticated, async (req, res) => {
     }
 });
 
-// Registra la respuesta de un equipo: marca la pregunta como respondida, suma el punto,
-// cierra la ronda cuando todos los equipos han respondido la misma cantidad de preguntas
-// y pasa el turno
-// En el modo individual solo marca la pregunta como respondida: no hay equipo, resultado ni rondas.
+// Records a team's answer: marks the question as answered, adds the point,
+// closes the round once every team has answered the same number of questions
+// and passes the turn.
+// In individual mode it only marks the question as answered: no team, result or rounds.
 router.post('/answer', isAuthenticated, async (req, res) => {
     const questionId = parseId(req.body.questionId);
     const correct = req.body.correct;
 
     if (!questionId) {
-        return res.status(400).json({ success: false, message: 'Respuesta no válida.' });
+        return res.status(400).json({ success: false, message: req.t('errors.invalidAnswer') });
     }
 
     try {
         const { game, state } = await loadGameState(pool, req);
         const individual = game.mode === MODES.INDIVIDUAL;
         if (!individual && typeof correct !== 'boolean') {
-            return res.status(400).json({ success: false, message: 'Respuesta no válida.' });
+            return res.status(400).json({ success: false, message: req.t('errors.invalidAnswer') });
         }
         const [[question]] = await pool.query(
             'SELECT id, group_id FROM questions WHERE id = ? AND game_id = ?',
@@ -130,7 +130,7 @@ router.post('/answer', isAuthenticated, async (req, res) => {
         );
         if (question && individual) {
             if (state.answered[questionId]) {
-                return res.status(409).json({ success: false, message: 'Esta pregunta ya fue respondida.' });
+                return res.status(409).json({ success: false, message: req.t('errors.alreadyAnswered') });
             }
             recordIndividualAnswer(state, questionId);
             state.started = true;
@@ -139,10 +139,10 @@ router.post('/answer', isAuthenticated, async (req, res) => {
         }
         const team = question ? answeringTeam(state, question) : -1;
         if (team < 0) {
-            return res.status(404).json({ success: false, message: 'Pregunta no encontrada.' });
+            return res.status(404).json({ success: false, message: req.t('errors.questionNotFound') });
         }
         if (state.answered[questionId]) {
-            return res.status(409).json({ success: false, message: 'Esta pregunta ya fue respondida.' });
+            return res.status(409).json({ success: false, message: req.t('errors.alreadyAnswered') });
         }
 
         recordAnswer(state, questionId, team, correct);

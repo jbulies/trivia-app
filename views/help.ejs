@@ -1,0 +1,72 @@
+<%# SPDX-FileCopyrightText: 2026 jbulies -%>
+<%# SPDX-License-Identifier: AGPL-3.0-or-later -%>
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= t('help.pageTitle') %> · <%= t('app.name') %></title>
+    <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <%
+        // The help texts mark the names of buttons and menus with **...**: they are shown in bold.
+        // The text is escaped first, so the texts cannot add any other HTML.
+        const escapeHtml = (text) => String(text)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const rich = (text) => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    %>
+    <%- include('partials/header', { title: t('help.pageTitle'), menu: [
+        { id: 'homeButton', label: t('menu.board') },
+        { id: 'gamesButton', label: t('menu.manageGames') },
+        { id: 'questionsButton', label: t('menu.manageQuestions') },
+        ...(isAdmin ? [{ id: 'usersButton', label: t('menu.manageUsers') }] : []),
+        { id: 'logoutButton', label: t('menu.logout') },
+    ] }) %>
+
+    <main class="admin-container help-page" id="top">
+        <div class="page-head">
+            <div>
+                <h2 class="page-title"><%= t('help.title') %></h2>
+                <p class="page-subtitle help-intro"><%= t('help.intro') %></p>
+            </div>
+        </div>
+
+        <div class="help-layout">
+            <nav class="panel help-contents" aria-labelledby="helpContentsTitle">
+                <h3 id="helpContentsTitle"><%= t('help.contents') %></h3>
+                <ol>
+                    <% sections.forEach(section => { %>
+                        <li><a href="#<%= section.id %>"><%= section.title %></a></li>
+                    <% }) %>
+                </ol>
+            </nav>
+
+            <div class="help-sections">
+                <% sections.forEach(section => { %>
+                    <section class="panel help-section" id="<%= section.id %>" aria-labelledby="<%= section.id %>Title">
+                        <h3 id="<%= section.id %>Title"><%= section.title %></h3>
+                        <% if (section.steps) { %>
+                            <ol class="help-steps">
+                                <% section.steps.forEach(step => { %><li><%- rich(step) %></li><% }) %>
+                            </ol>
+                        <% } %>
+                        <% if (section.items) { %>
+                            <ul class="help-items">
+                                <% section.items.forEach(item => { %><li><%- rich(item) %></li><% }) %>
+                            </ul>
+                        <% } %>
+                        <% if (section.note) { %>
+                            <p class="help-note"><%- rich(section.note) %></p>
+                        <% } %>
+                    </section>
+                <% }) %>
+                <p class="help-top"><a href="#top"><%= t('help.backToTop') %></a></p>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>

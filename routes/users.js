@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 jbulies
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Gestión de usuarios (solo administradores)
+// User management (administrators only)
 const express = require('express');
 const bcrypt = require('bcrypt');
 const pool = require('../config/db_config');
@@ -27,24 +27,24 @@ router.get('/users', isAuthenticated, async (req, res) => {
     }
 });
 
-// Valida los datos de un usuario. Devuelve un mensaje de error o null.
-function validateUser({ firstName, lastName, username }) {
+// Validates a user's data. Returns an error message or null.
+function validateUser({ firstName, lastName, username }, t) {
     if (!firstName || !lastName || !username) {
-        return 'Nombre, apellidos y usuario son obligatorios.';
+        return t('errors.userRequired');
     }
     if ([firstName, lastName, username].some(value => value.length > 255)) {
-        return 'Los campos no pueden superar los 255 caracteres.';
+        return t('errors.fieldLength');
     }
     return null;
 }
 
-// ¿Existe otro usuario con ese nombre? (sin distinguir mayúsculas, como el índice único)
+// Is there another user with that username? (case-insensitive, like the unique index)
 async function usernameTaken(username, excludeId = 0) {
     const [rows] = await pool.query('SELECT id FROM users WHERE username = ? AND id <> ?', [username, excludeId]);
     return rows.length > 0;
 }
 
-// Agregar nuevo usuario
+// Add a new user
 router.post('/users', isAuthenticated, isAdmin, parseFormWithoutFiles, async (req, res) => {
     const data = {
         firstName: cleanText(req.body.first_name),
@@ -54,14 +54,14 @@ router.post('/users', isAuthenticated, isAdmin, parseFormWithoutFiles, async (re
     const password = typeof req.body.password === 'string' ? req.body.password : '';
     const isAdminUser = req.body.isAdmin === '1' ? 1 : 0;
 
-    const error = validateUser(data) || (!password ? 'La contraseña es obligatoria.' : null);
+    const error = validateUser(data, req.t) || (!password ? req.t('errors.passwordRequired') : null);
     if (error) {
         return res.status(400).json({ success: false, message: error });
     }
 
     try {
         if (await usernameTaken(data.username)) {
-            return res.status(400).json({ success: false, message: 'El nombre de usuario ya está en uso.' });
+            return res.status(400).json({ success: false, message: req.t('errors.usernameTaken') });
         }
 
         const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
@@ -69,18 +69,18 @@ router.post('/users', isAuthenticated, isAdmin, parseFormWithoutFiles, async (re
             'INSERT INTO users (first_name, last_name, username, password, is_admin) VALUES (?, ?, ?, ?, ?)',
             [data.firstName, data.lastName, data.username, hashedPassword, isAdminUser]
         );
-        // Cada usuario empieza con un juego por niveles de 3 equipos
-        await createGame(pool, result.insertId, { name: 'Mi juego' });
-        res.json({ success: true, message: 'Usuario agregado con éxito.' });
+        // Each user starts with a by-level game with 3 teams (named in the administrator's language)
+        await createGame(pool, result.insertId, req.t, { name: req.t('defaults.gameName') });
+        res.json({ success: true, message: req.t('success.userAdded') });
     } catch (err) {
         if (err.code === 'ER_DUP_ENTRY') {
-            return res.status(400).json({ success: false, message: 'El nombre de usuario ya está en uso.' });
+            return res.status(400).json({ success: false, message: req.t('errors.usernameTaken') });
         }
         sendServerError(req, res, err);
     }
 });
 
-// Actualizar usuario existente
+// Update an existing user
 router.put('/users/:id', isAuthenticated, isAdmin, async (req, res) => {
     const id = parseId(req.params.id);
     const data = {
@@ -92,13 +92,13 @@ router.put('/users/:id', isAuthenticated, isAdmin, async (req, res) => {
     const isAdminUser = Number(req.body.editIsAdmin) === 1 ? 1 : 0;
 
     if (!id) {
-        return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+        return res.status(404).json({ success: false, message: req.t('errors.userNotFound') });
     }
-    // Un administrador no puede quitarse a sí mismo el rol (evita quedarse sin administradores)
+    // Administrators cannot remove their own role (so there is always an administrator)
     if (id === req.user.id && isAdminUser !== 1) {
-        return res.status(400).json({ success: false, message: 'No puedes quitarte a ti mismo el rol de administrador.' });
+        return res.status(400).json({ success: false, message: req.t('errors.ownAdmin') });
     }
-    const error = validateUser(data);
+    const error = validateUser(data, req.t);
     if (error) {
         return res.status(400).json({ success: false, message: error });
     }
@@ -106,42 +106,42 @@ router.put('/users/:id', isAuthenticated, isAdmin, async (req, res) => {
     try {
         const [[user]] = await pool.query('SELECT id FROM users WHERE id = ?', [id]);
         if (!user) {
-            return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+            return res.status(404).json({ success: false, message: req.t('errors.userNotFound') });
         }
         if (await usernameTaken(data.username, id)) {
-            return res.status(400).json({ success: false, message: 'El nombre de usuario ya está en uso por otro usuario.' });
+            return res.status(400).json({ success: false, message: req.t('errors.usernameTakenOther') });
         }
 
         const fields = ['first_name = ?', 'last_name = ?', 'username = ?', 'is_admin = ?'];
         const values = [data.firstName, data.lastName, data.username, isAdminUser];
-        // La contraseña solo cambia si se escribe una nueva
+        // The password only changes when a new one is typed
         if (newPassword) {
             fields.push('password = ?');
             values.push(await bcrypt.hash(newPassword, SALT_ROUNDS));
         }
 
         await pool.query(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, [...values, id]);
-        res.json({ success: true, message: 'Usuario actualizado con éxito.' });
+        res.json({ success: true, message: req.t('success.userUpdated') });
     } catch (err) {
         if (err.code === 'ER_DUP_ENTRY') {
-            return res.status(400).json({ success: false, message: 'El nombre de usuario ya está en uso por otro usuario.' });
+            return res.status(400).json({ success: false, message: req.t('errors.usernameTakenOther') });
         }
         sendServerError(req, res, err);
     }
 });
 
-// Eliminar usuario junto con sus juegos, preguntas e imágenes
+// Delete a user with their games, questions and images
 router.delete('/users/:id', isAuthenticated, isAdmin, async (req, res) => {
     const id = parseId(req.params.id);
 
     if (id === req.user.id) {
-        return res.status(400).json({ success: false, message: 'No puedes eliminar tu propia cuenta.' });
+        return res.status(400).json({ success: false, message: req.t('errors.deleteSelf') });
     }
 
     try {
         const [[user]] = await pool.query('SELECT id FROM users WHERE id = ?', [id]);
         if (!user) {
-            return res.status(404).json({ success: false, message: 'Usuario no encontrado.' });
+            return res.status(404).json({ success: false, message: req.t('errors.userNotFound') });
         }
 
         const [images] = await pool.query(
@@ -150,14 +150,14 @@ router.delete('/users/:id', isAuthenticated, isAdmin, async (req, res) => {
             [id]
         );
 
-        // Borrado explícito en orden, sin depender de ON DELETE CASCADE
+        // Explicit deletion in order, without relying on ON DELETE CASCADE
         await pool.query('DELETE q FROM questions q JOIN games g ON g.id = q.game_id WHERE g.user_id = ?', [id]);
         await pool.query('DELETE t FROM game_teams t JOIN games g ON g.id = t.game_id WHERE g.user_id = ?', [id]);
         await pool.query('DELETE FROM games WHERE user_id = ?', [id]);
         await pool.query('DELETE FROM users WHERE id = ?', [id]);
         images.forEach(row => deleteImageFile(row.image));
 
-        res.json({ success: true, message: 'Usuario, juegos y preguntas eliminados con éxito.' });
+        res.json({ success: true, message: req.t('success.userDeleted') });
     } catch (err) {
         sendServerError(req, res, err);
     }

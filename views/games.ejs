@@ -1,75 +1,76 @@
 <%# SPDX-FileCopyrightText: 2026 jbulies -%>
 <%# SPDX-License-Identifier: AGPL-3.0-or-later -%>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<%= lang %>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis juegos · Trivia App</title>
+    <title><%= t('games.pageTitle') %> · <%= t('app.name') %></title>
     <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
     <%
-        // Tiempo por pregunta en palabras: "45 segundos", "1 minuto", "1 minuto y 30 segundos"
-        const modeName = (mode) => ({ levels: 'Por niveles', shared: 'Banco común', individual: 'Individual' }[mode] || mode);
+        const modeName = (mode) => t(`modes.${mode}`);
+        // Time per question in words: "45 seconds", "1 minute", "1 minute and 30 seconds"
         const timeLabel = (seconds) => {
             const minutes = Math.floor(seconds / 60), rest = seconds % 60;
             const parts = [];
-            if (minutes) parts.push(minutes === 1 ? '1 minuto' : `${minutes} minutos`);
-            if (rest) parts.push(`${rest} segundos`);
-            return parts.join(' y ');
+            if (minutes) parts.push(t('time.minutes', { count: minutes }));
+            if (rest) parts.push(t('time.seconds', { count: rest }));
+            return parts.length === 2 ? t('time.join', { a: parts[0], b: parts[1] }) : parts[0];
         };
     %>
-    <%- include('partials/header', { title: 'Juegos', menu: [
-        { id: 'homeButton', label: 'Tablero' },
-        { id: 'questionsButton', label: 'Administrar preguntas' },
-        ...(isAdmin ? [{ id: 'usersButton', label: 'Administrar usuarios' }] : []),
-        { id: 'logoutButton', label: 'Cerrar sesión' },
+    <%- include('partials/header', { title: t('games.headerTitle'), menu: [
+        { id: 'homeButton', label: t('menu.board') },
+        { id: 'questionsButton', label: t('menu.manageQuestions') },
+        ...(isAdmin ? [{ id: 'usersButton', label: t('menu.manageUsers') }] : []),
+        { id: 'helpButton', label: t('menu.help') },
+        { id: 'logoutButton', label: t('menu.logout') },
     ] }) %>
 
     <main class="admin-container">
         <div class="page-head">
             <div>
-                <h2 class="page-title">Mis juegos</h2>
-                <p class="page-subtitle"><%= games.length %> <%= games.length === 1 ? 'juego' : 'juegos' %>. Abre sus preguntas, edítalos o exporta una copia.</p>
+                <h2 class="page-title"><%= t('games.pageTitle') %></h2>
+                <p class="page-subtitle"><%= t('games.subtitle', { count: games.length }) %></p>
             </div>
             <div class="page-actions">
                 <button type="button" id="openImportGame" class="secondary-button" data-open-modal="importModal">
                     <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
-                    Importar juego
+                    <%= t('games.importGame') %>
                 </button>
                 <button type="button" id="openNewGame" data-open-modal="createGameModal">
                     <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
-                    Nuevo juego
+                    <%= t('games.newGame') %>
                 </button>
             </div>
         </div>
 
 
-        <section class="table-container" aria-label="Mis juegos">
+        <section class="table-container" aria-label="<%= t('games.pageTitle') %>">
             <table class="games-table">
                 <thead>
                     <tr>
-                        <th>Nombre</th>
-                        <th>Modo</th>
-                        <th>Equipos</th>
-                        <th>Preguntas</th>
-                        <th><span class="visually-hidden">Acciones</span></th>
+                        <th><%= t('common.name') %></th>
+                        <th><%= t('common.mode') %></th>
+                        <th><%= t('common.teams') %></th>
+                        <th><%= t('common.questions') %></th>
+                        <th><span class="visually-hidden"><%= t('common.actions') %></span></th>
                     </tr>
                 </thead>
                 <tbody>
                     <% games.forEach(game => { %>
-                    <tr data-game="<%= JSON.stringify({ id: game.id, name: game.name, mode: game.mode, questionsPerTeam: game.questionsPerTeam, questionSeconds: game.questionSeconds, questionCount: game.questionCount, teams: teamsByGame[game.id].map(t => ({ name: t.name, color: t.color })) }) %>">
-                        <td data-label="Nombre" class="game-name"><%= game.name %></td>
-                        <td data-label="Modo">
+                    <tr data-game="<%= JSON.stringify({ id: game.id, name: game.name, mode: game.mode, questionsPerTeam: game.questionsPerTeam, questionSeconds: game.questionSeconds, questionCount: game.questionCount, teams: teamsByGame[game.id].map(team => ({ name: team.name, color: team.color })) }) %>">
+                        <td data-label="<%= t('common.name') %>" class="game-name"><%= game.name %></td>
+                        <td class="cell-mode" data-label="<%= t('common.mode') %>">
                             <div>
                                 <span class="mode-badge mode-<%= game.mode %>"><%= modeName(game.mode) %></span>
-                                <span class="game-time"><%= timeLabel(game.questionSeconds) %> por pregunta</span>
+                                <span class="game-time"><%= t('games.perQuestion', { time: timeLabel(game.questionSeconds) }) %></span>
                             </div>
                         </td>
-                        <td data-label="Equipos">
-                            <% if (game.mode === 'individual') { %><span class="help-text">Sin equipos</span><% } else { %>
+                        <td data-label="<%= t('common.teams') %>">
+                            <% if (game.mode === 'individual') { %><span class="help-text"><%= t('games.noTeams') %></span><% } else { %>
                             <span class="team-chips">
                                 <% teamsByGame[game.id].forEach(team => { %>
                                     <span class="team-chip"><span class="team-dot" style="background-color: <%= team.hex %>;"></span><%= team.name %></span>
@@ -77,25 +78,25 @@
                             </span>
                             <% } %>
                         </td>
-                        <td data-label="Preguntas">
+                        <td class="cell-questions" data-label="<%= t('common.questions') %>">
                             <div>
-                                <span class="fill-count"><%= game.questionCount %> de <%= game.capacity %></span>
+                                <span class="fill-count"><%= t('games.fill', { count: game.questionCount, capacity: game.capacity }) %></span>
                                 <span class="fill-bar<%= game.problem ? ' has-problem' : '' %>" aria-hidden="true"><span style="width: <%= game.capacity ? Math.min(100, Math.round(game.questionCount / game.capacity * 100)) : 0 %>%;"></span></span>
                                 <% if (game.problem) { %><span class="game-problem"><%= game.problem %></span><% } %>
                             </div>
                         </td>
-                        <td data-label="Acciones">
+                        <td class="cell-actions" data-label="<%= t('common.actions') %>">
                             <div class="game-actions">
-                                <a class="button-link" href="/dashboard?juego=<%= game.id %>">Preguntas</a>
-                                <button class="edit-button" type="button">Editar</button>
+                                <a class="button-link" href="/dashboard?game=<%= game.id %>"><%= t('common.questions') %></a>
+                                <button class="edit-button" type="button"><%= t('common.edit') %></button>
                                 <details class="row-menu">
-                                    <summary aria-label="Más acciones de <%= game.name %>" title="Más acciones">
+                                    <summary aria-label="<%= t('games.moreActionsFor', { name: game.name }) %>" title="<%= t('games.moreActions') %>">
                                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
                                     </summary>
                                     <div class="row-menu-list">
-                                        <a class="export-link" href="/games/<%= game.id %>/exportar" download>Exportar a un archivo</a>
+                                        <a class="export-link" href="/games/<%= game.id %>/export" download><%= t('games.export') %></a>
                                         <% if (games.length > 1) { %>
-                                            <button class="delete-button" type="button" data-id="<%= game.id %>">Eliminar juego</button>
+                                            <button class="delete-button" type="button" data-id="<%= game.id %>"><%= t('games.deleteGame') %></button>
                                         <% } %>
                                     </div>
                                 </details>
@@ -108,91 +109,90 @@
         </section>
     </main>
 
-    <!-- Nuevo juego -->
+    <!-- New game -->
     <div id="createGameModal" class="modal hidden">
         <div class="modal-content modal-wide">
-            <button type="button" class="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-            <h3>Nuevo juego</h3>
+            <button type="button" class="close" aria-label="<%= t('app.close') %>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            <h3><%= t('games.newGame') %></h3>
             <section id="messageBox" class="message-box hidden">
                 <span id="messageText"></span>
             </section>
             <form id="newGameForm">
                 <div class="form-group">
-                    <label for="gameName">Nombre</label>
-                    <input type="text" id="gameName" name="name" maxlength="100" required placeholder="Por ejemplo: Encuentro de conocimientos 2027">
+                    <label for="gameName"><%= t('common.name') %></label>
+                    <input type="text" id="gameName" name="name" maxlength="100" required placeholder="<%= t('games.namePlaceholder') %>">
                 </div>
 
                 <fieldset class="form-group mode-cards">
-                    <legend>Modo</legend>
+                    <legend><%= t('common.mode') %></legend>
                     <label class="mode-card">
                         <input type="radio" name="mode" value="levels" id="gameModeLevels" checked>
                         <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V14M10 20V9M16 20V4M2 20h20" /></svg>
-                        <span class="mode-card-title">Por niveles</span>
-                        <span class="mode-card-text">Cada equipo tiene sus propias preguntas, por ejemplo una por año de la carrera.</span>
+                        <span class="mode-card-title"><%= t('modes.levels') %></span>
+                        <span class="mode-card-text"><%= t('games.modeLevelsText') %></span>
                     </label>
                     <label class="mode-card">
                         <input type="radio" name="mode" value="shared" id="gameModeShared">
                         <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="3" /><circle cx="17" cy="7" r="3" /><circle cx="7" cy="17" r="3" /><circle cx="17" cy="17" r="3" /></svg>
-                        <span class="mode-card-title">Banco común</span>
-                        <span class="mode-card-text">Todos los equipos responden del mismo banco, por turnos.</span>
+                        <span class="mode-card-title"><%= t('modes.shared') %></span>
+                        <span class="mode-card-text"><%= t('games.modeSharedText') %></span>
                     </label>
                     <label class="mode-card">
                         <input type="radio" name="mode" value="individual" id="gameModeIndividual">
                         <svg class="mode-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-                        <span class="mode-card-title">Individual</span>
-                        <span class="mode-card-text">Seminarios y evaluaciones orales: sin equipos ni marcador.</span>
+                        <span class="mode-card-title"><%= t('modes.individual') %></span>
+                        <span class="mode-card-text"><%= t('games.modeIndividualText') %></span>
                     </label>
                 </fieldset>
 
                 <div class="form-row">
                     <div class="form-group" id="gameTeamsGroup">
-                        <label for="gameTeams">Equipos</label>
+                        <label for="gameTeams"><%= t('common.teams') %></label>
                         <select id="gameTeams" name="teamCount">
                             <% for (let n = limits.MIN_TEAMS; n <= limits.MAX_TEAMS; n++) { %>
-                                <option value="<%= n %>" <%= n === 3 ? 'selected' : '' %>><%= n %> equipos</option>
+                                <option value="<%= n %>" <%= n === 3 ? 'selected' : '' %>><%= t('count.teams', { count: n }) %></option>
                             <% } %>
                         </select>
-                        <p class="help-text">Se llamarán por su color. Puedes cambiar nombres y colores después.</p>
+                        <p class="help-text"><%= t('games.teamsHelp') %></p>
                     </div>
 
                     <div class="form-group">
-                        <label for="gameQuestionsPerTeam" id="gameQuestionsLabel">Preguntas por equipo</label>
+                        <label for="gameQuestionsPerTeam" id="gameQuestionsLabel"><%= t('games.questionsPerTeam') %></label>
                         <input type="number" id="gameQuestionsPerTeam" name="questionsPerTeam" min="1" max="<%= limits.MAX_QUESTIONS_PER_TEAM %>" value="12" required>
-                        <p class="help-text" id="gameQuestionsHelp">En banco común, el banco admite esta cantidad multiplicada por el número de equipos.</p>
+                        <p class="help-text" id="gameQuestionsHelp"><%= t('games.questionsHelpShared') %></p>
                     </div>
 
                     <div class="form-group">
-                        <label for="gameQuestionSeconds">Tiempo por pregunta</label>
+                        <label for="gameQuestionSeconds"><%= t('games.timePerQuestion') %></label>
                         <select id="gameQuestionSeconds" name="questionSeconds">
                             <% limits.QUESTION_SECONDS_OPTIONS.forEach(seconds => { %>
                                 <option value="<%= seconds %>" <%= seconds === limits.DEFAULT_QUESTION_SECONDS ? 'selected' : '' %>><%= timeLabel(seconds) %></option>
                             <% }) %>
                         </select>
-                        <p class="help-text">El mismo para todas las preguntas. Se puede cambiar después.</p>
+                        <p class="help-text"><%= t('games.timeHelp') %></p>
                     </div>
                 </div>
 
                 <div class="modal-actions">
-                    <button type="button" class="secondary-button" data-close-modal>Cancelar</button>
-                    <button type="submit">Crear juego</button>
+                    <button type="button" class="secondary-button" data-close-modal><%= t('common.cancel') %></button>
+                    <button type="submit"><%= t('games.createGame') %></button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Importar juego -->
+    <!-- Import game -->
     <div id="importModal" class="modal hidden">
         <div class="modal-content">
-            <button type="button" class="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-            <h3>Importar juego</h3>
+            <button type="button" class="close" aria-label="<%= t('app.close') %>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            <h3><%= t('games.importGame') %></h3>
             <form id="importGameForm">
                 <div class="form-group">
-                    <label for="importFile">Archivo del juego (.json)</label>
-                    <input type="file" id="importFile" name="archivo" accept=".json,application/json" required>
+                    <label for="importFile"><%= t('games.gameFile') %></label>
+                    <input type="file" id="importFile" name="file" accept=".json,application/json" required>
                     <p class="help-text">
-                        Se crea un juego nuevo con sus equipos, preguntas e imágenes; tus juegos actuales no cambian.
-                        Puedes importar un juego exportado desde esta página o prepararlo tú a partir de la
-                        <a href="/games/plantilla" download>plantilla de ejemplo</a>.
+                        <%= t('games.importHelp') %>
+                        <a href="/games/template" download><%= t('games.template') %></a>.
                     </p>
                 </div>
                 <div id="importErrors" class="import-errors hidden" role="alert">
@@ -200,8 +200,8 @@
                     <ul id="importErrorsList"></ul>
                 </div>
                 <div class="modal-actions">
-                    <button type="button" class="secondary-button" data-close-modal>Cancelar</button>
-                    <button type="submit" id="importButton">Importar juego</button>
+                    <button type="button" class="secondary-button" data-close-modal><%= t('common.cancel') %></button>
+                    <button type="submit" id="importButton"><%= t('games.importGame') %></button>
                 </div>
             </form>
         </div>
@@ -209,61 +209,64 @@
 
     <div id="gameModal" class="modal hidden">
         <div class="modal-content">
-            <button type="button" class="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+            <button type="button" class="close" aria-label="<%= t('app.close') %>"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
             <section id="modalMessageBox" class="message-box hidden">
                 <span id="modalMessageText"></span>
             </section>
-            <h3>Editar juego</h3>
+            <h3><%= t('games.editGame') %></h3>
             <form id="editGameForm">
                 <input type="hidden" id="editGameId">
 
                 <div class="form-group">
-                    <label for="editGameName">Nombre</label>
+                    <label for="editGameName"><%= t('common.name') %></label>
                     <input type="text" id="editGameName" maxlength="100" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="editGameMode">Modo</label>
+                    <label for="editGameMode"><%= t('common.mode') %></label>
                     <select id="editGameMode">
-                        <option value="levels">Por niveles</option>
-                        <option value="shared">Banco común</option>
-                        <option value="individual">Individual</option>
+                        <option value="levels"><%= t('modes.levels') %></option>
+                        <option value="shared"><%= t('modes.shared') %></option>
+                        <option value="individual"><%= t('modes.individual') %></option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label for="editGameQuestionsPerTeam" id="editGameQuestionsLabel">Preguntas por equipo</label>
+                    <label for="editGameQuestionsPerTeam" id="editGameQuestionsLabel"><%= t('games.questionsPerTeam') %></label>
                     <input type="number" id="editGameQuestionsPerTeam" min="1" max="<%= limits.MAX_QUESTIONS_PER_TEAM %>" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="editGameQuestionSeconds">Tiempo por pregunta</label>
+                    <label for="editGameQuestionSeconds"><%= t('games.timePerQuestion') %></label>
                     <select id="editGameQuestionSeconds">
                         <% limits.QUESTION_SECONDS_OPTIONS.forEach(seconds => { %>
                             <option value="<%= seconds %>"><%= timeLabel(seconds) %></option>
                         <% }) %>
                     </select>
-                    <p class="help-text">Si hay una partida en curso, se aplica desde la siguiente pregunta.</p>
+                    <p class="help-text"><%= t('games.timeHelpEdit') %></p>
                 </div>
 
                 <div class="form-group" id="editTeamsGroup">
-                    <label>Equipos</label>
+                    <label><%= t('common.teams') %></label>
                     <div id="editTeams"></div>
-                    <button type="button" id="addTeamButton" class="secondary-button">Añadir equipo</button>
-                    <p class="help-text">Solo se puede quitar el último equipo. En un juego por niveles, su grupo de preguntas debe estar vacío.</p>
+                    <button type="button" id="addTeamButton" class="secondary-button"><%= t('games.addTeam') %></button>
+                    <p class="help-text"><%= t('games.teamsHelpEdit') %></p>
                 </div>
 
                 <div class="modal-actions">
-                    <button type="button" class="secondary-button" data-close-modal>Cancelar</button>
-                    <button type="submit">Guardar cambios</button>
+                    <button type="button" class="secondary-button" data-close-modal><%= t('common.cancel') %></button>
+                    <button type="submit"><%= t('common.saveChanges') %></button>
                 </div>
             </form>
         </div>
     </div>
 
     <script>
-        // Colores disponibles y límites, para el formulario de edición
+        // Team colors (key -> hex), their names in the user's language, the default team names
+        // in every language, and the limits, for the forms
         window.TEAM_COLORS = <%- JSON.stringify(teamColors) %>;
+        window.TEAM_COLOR_NAMES = <%- JSON.stringify(colorNames).replace(/</g, '\\u003c') %>;
+        window.TEAM_DEFAULT_NAMES = <%- JSON.stringify(teamDefaults).replace(/</g, '\\u003c') %>;
         window.GAME_LIMITS = <%- JSON.stringify(limits) %>;
     </script>
     <script src="/js/script.js"></script>
